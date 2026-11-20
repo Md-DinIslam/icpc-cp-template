@@ -1,0 +1,808 @@
+\section{Number Theory}
+
+\subsection{Modular Arithmetic}\label{sec:mint}
+\noindent
+\begin{lstlisting}[style=colorcpp]
+const ll M = 1e9+7, mxN = 1e5+9;
+template<ll M> struct Mint {
+  ll a;
+  Mint(ll _a = 0) : a((_a%M+M)%M){}
+  Mint binExp(ll b) const {
+    Mint ans = 1, z = a;
+    for (; b; b >>= 1, z *= z) 
+      if (b & 1) ans *= z;
+    return ans;
+  }
+  Mint inv() const { return binExp(M - 2); }
+  Mint operator-() const { return Mint(-a); }
+  Mint operator+(Mint o) const { return a + o.a; }
+  Mint operator-(Mint o) const { return a - o.a + M; }
+  Mint operator*(Mint o) const { return a * o.a; }
+  Mint operator/(Mint o) const { return a * o.inv().a; }
+  
+  Mint& operator+=(Mint o) { return *this = *this + o; }
+  Mint& operator-=(Mint o) { return *this = *this - o; }
+  Mint& operator*=(Mint o) { return *this = *this * o; }
+  Mint& operator/=(Mint o) { return *this = *this / o; }
+  
+  bool operator==(Mint o) const { return a == o.a; }
+  bool operator!=(Mint o) const { return a != o.a; }
+  bool operator<(Mint o) const { return a < o.a; }
+  
+  friend ostream& operator<<(ostream& os, Mint m) { 
+    return os << m.a; 
+  }
+  friend istream& operator>>(istream& is, Mint& m) { 
+    ll x; is >> x; m = Mint(x); return is; 
+  }
+};
+// usage:
+// using mint = Mint<M>;
+// mint x=2, y=3, x.pow(y.a), x.inv()
+\end{lstlisting}
+
+
+\subsection{Matrix Exponentiation}
+Multiply $A\;(n\times p)$ and $B\;(p\times m) \to C\;(n\times m)$ in $O(n\cdot p\cdot m)$. \\
+{\footnotesize\textit{Use: Linear recurrences in $O(d^3 \log N)$, or count directed walks of length $k$ in a graph via $(\text{Adj})^k$.}}
+
+\begin{itemize}[left=0pt, itemsep=1pt]
+  \fitem{Example 1 (Constant term):}
+  $f(n) = a f(n-1) + b f(n-2) + f(n-3) + C$
+  \[
+    F(n) = \begin{bmatrix} f(n) \\ f(n-1) \\ f(n-2) \\ C \end{bmatrix},\quad
+    M = \begin{bmatrix}
+      a & b & 1 & 1 \\
+      1 & 0 & 0 & 0 \\
+      0 & 1 & 0 & 0 \\
+      0 & 0 & 0 & 1
+    \end{bmatrix}
+  \]
+  $F(n) = M^{n-2} F(2)$, where $F(2) = [f(2), f(1), f(0), C]^T$.
+
+  \fitem{Example 2 (Polynomial term $p + q i + r i^2$):}
+  $a_i = \sum_{t=1}^{n} c_t a_{i-t} + p + q i + r i^2$. \\
+  Substitute $i = (i-1)+1$, \; $i^2 = (i-1)^2 + 2(i-1) + 1$:
+  \begin{align*}
+    p + qi + ri^2
+      &= p + q\big((i-1)+1\big) \\
+      &\quad + r\big((i-1)^2 + 2(i-1) + 1\big) \\
+      &= (p+q+r)\cdot 1 + (q+2r)(i-1) \\
+      &\quad + r(i-1)^2
+  \end{align*}
+  Let $U = p+q+r$, \; $V = q+2r$. \\
+  
+  State $F(i) = [a_i, \dots, a_{i-n+1}, 1, i, i^2]^T$:
+  {\footnotesize
+  \[\setlength{\arraycolsep}{1.8pt}
+    M = \begin{bmatrix}
+      c_1 & c_2 & \dots & c_n & U & V & r \\
+      1   & 0   & \dots & 0   & 0 & 0 & 0 \\
+      \vdots & \ddots & \ddots & \vdots & \vdots & \vdots & \vdots \\
+      0   & \dots & 1   & 0   & 0 & 0 & 0 \\
+      0   & \dots & 0   & 0   & 1 & 0 & 0 \\
+      0   & \dots & 0   & 0   & 1 & 1 & 0 \\
+      0   & \dots & 0   & 0   & 1 & 2 & 1
+    \end{bmatrix},\;
+    F(n) = \begin{bmatrix}
+      a_n \\ a_{n-1} \\ \vdots \\ a_1 \\ 1 \\ n \\ n^2
+    \end{bmatrix}
+  \]}
+  $F(i) = M^{i-n} F(n)$ {\footnotesize\textit{(size $n+3$; last 3 rows: $1,i,i^2$).}}
+  
+  
+\end{itemize}
+
+\begin{lstlisting}[style=colorcpp]
+// Graph Q queries: # of k-edge paths (s -> e)
+// Precompute M^(2^i): O(N^3 log K); each query: O(N^2 log K)
+#define vvl vector<vector<ll>>
+const int mod = 1e9 + 7;
+const ll inf = 1e18;
+vvl matExp(const vvl &a, const vvl &b) {
+  int n = sz(a), k = sz(a[0]), m = sz(b[0]);
+  vvl ans(n, vector<ll>(m, 0));
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < m; ++j) {
+      for (int via = 0; via < k; ++via) {
+        ans[i][j] += (a[i][via] * b[via][j]);
+        ans[i][j] %= mod;
+      }
+    }
+  }
+  return ans;
+}
+struct Matrix {
+  vvl mat;
+} t[35];
+void Din() {
+  int n, m, q; cin >> n >> m >> q;
+  vvl g(n, vector<ll> (n, 0));
+  for (int i = 0; i < m; ++i) {
+    int x, y; cin >> x >> y;
+    x -= 1, y -= 1; g[x][y] = 1;
+  }
+  t[0].mat = g;
+  for (int i = 1; i < 32; ++i) {
+    t[i].mat = matExp(t[i - 1].mat, t[i - 1].mat);
+  }
+  while (q--) {
+    int s, e, k;
+    cin >> s >> e >> k;
+    s -= 1, e -= 1;
+    vvl ans(1, vector<ll> (n, 0));
+    ans[0][s] = 1;
+    for (int i = 0; i < 31; ++i) {
+      if ((k >> i) & 1) {
+        ans = matExp(ans, t[i].mat);
+      }
+    }
+    cout << ans[0][e] << '\n';
+  }
+}
+\end{lstlisting}
+
+\subsection{Cayley's Formula}
+
+Cayley's formula states that the number of labeled trees with $n$ vertices is:
+\[
+n^{n-2}
+\]
+
+\noindent
+A \textbf{labeled tree} is an undirected tree where each vertex is uniquely labeled from $1$ to $n$.
+
+\begin{itemize}
+  \item For $n = 3$, total trees = $3^{3-2} = 3$
+  \item For $n = 4$, total trees = $4^{4-2} = 16$
+\end{itemize}
+
+
+\subsection{Binary Exponential}\label{sec:binexp}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(log b)
+ * Computes (a^b) % M
+ * Calculate(1e18^1e18) without uint
+ * inv(a) = a^(M-2) % M
+ */
+ll binMul(ll a, ll b, ll M) {
+  ll ans = 0;
+  while (b) {
+    if (b & 1) ans = (ans + a) % M;
+    a = (a + a) % M; b >>= 1;
+  }
+  return ans % M;
+  // return ((__int128) a * b) % M;
+}
+ll binExp(ll a, ll b, ll M) {
+  ll ans = 1;
+  while (b) {
+    if (b & 1) ans = binMul(ans, a, M);
+    a = binMul(a, a, M); b >>= 1;
+  }
+  return ans;
+}
+// Usage:
+// binExp(a, M - 2, M); // a^(-1)
+// binExp(a, b, M); // a^b
+\end{lstlisting}
+
+\subsection{GCD \& Diophantine}
+
+\begin{itemize}
+    \item \( \gcd(a,b)=\gcd(a-b,b) \) \quad (\(a\ge b\))
+    \item \( \gcd(a,b)=\texttt{\_\_gcd}(a,b) \)
+    \item \( \operatorname{lcm}(a,b)=\frac{|ab|}{\gcd(a,b)} \)
+    \item If \(\gcd(a,b)=1\), then \(\operatorname{lcm}(a,b)=|ab|\).
+    \item \(ax+by=c\) has integer solutions iff \(g=\gcd(a,b)\mid c\).
+    \item Given one solution \((x_0,y_0)\), all solutions:
+    \[
+        x=x_0+\frac{b}{g}t,\quad
+        y=y_0-\frac{a}{g}t,\quad t\in\mathbb Z.
+    \]
+\end{itemize}
+
+\subsection{Extended Euclidean GCD}
+
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(log(min(a, b)))
+ * Computes gcd of a and b, and finds x, y such that: ax + by = gcd(a, b)
+ * Useful to find modular inverse when gcd(a, m) = 1.
+ */
+ll exGCD(ll a, ll b, ll &x, ll &y) {
+  if (!b) return x = 1, y = 0, a;
+  ll gcd = exGCD(b, a % b, y, x);
+  return y -= a / b * x, gcd;
+}
+ll floorDiv(ll a, ll b) {// for maxK
+  assert(b != 0);
+  return a/b-((a^b)<0 && a%b);
+}
+ll ceilDiv(ll a, ll b) {// for minK
+  assert(b != 0);
+  return a/b+((a^b)>0 && a%b);
+}
+// Linear Diophantine Problem: Find minimum T >= max(n, k+a)
+// System: T = n (mod m), T = k (mod a) with x >= 0, y >= 1
+// Equation: n + m*x = k + a*y  ==>  m*x - a*y = k - n (Ax + By = C)
+void Din() {
+  ll n, m, a, k;
+  while (cin >> n >> m >> a >> k) {
+    if (!n && !m && !a && !k) return;
+    ll A = m, B = -a, C = k - n;
+    ll X = 0, Y = 0;
+    ll g = exGCD(abs(A), abs(B), X, Y);
+    if (C % g != 0) {
+      cout << "Impossible\n";
+      continue;
+    }
+    // Scale base solution to match C
+    X *= (C / g), Y *= (C / g);
+    if (A < 0) X = -X;
+    if (B < 0) Y = -Y;
+    // General solutions: X' = X + k*dx,  Y' = Y + k*dy
+    ll dx = a / g, dy = m / g; 
+    ll minX = ceilDiv(-X, dx);    // Constraint: X + k*dx >= 0
+    ll minY = ceilDiv(1 - Y, dy);  // Constraint: Y + k*dy >= 1
+    // Find smallest valid shift k satisfying both constraints
+    ll kk = max(minX, minY);
+    X += dx * kk, Y += dy * kk;
+    if (X < 0 || Y < 0) {
+      cout << "Impossible\n";
+      continue;
+    }
+    ll ans = n + X * m;
+    cout << ans << "\n";
+  }
+}
+
+\end{lstlisting}
+
+\subsection{Basis Vector}
+\begin{lstlisting}[style=colorcpp]
+template<class T, int m = 31>
+struct vecBasis {
+  vector<T> basis; T b_size = 0;
+  vecBasis() : basis(m, 0) {}
+  void insert(T x) {
+    for (int i = m - 1; ~i; --i) {
+      if ((x >> i) & 1) {
+        if (basis[i]) x ^= basis[i];
+        else {
+          b_size += 1;
+          basis[i] = x; break;
+        }
+      }
+    }
+  }
+  bool can(T x) { // Xor sum = x
+    for (int i = m - 1; ~i; --i)
+      x = min(x, x ^ basis[i]);
+    return x == 0;
+  }
+  T getMax() {
+    T ans = 0;
+    for (int i = m - 1; ~i; --i)
+      ans = max(ans, ans ^ basis[i]);
+    return ans;
+  }
+  T uniqueSubset() {
+    return (1ll << b_size);
+  }
+};
+// Usage...
+vecBasis<ll, 63> b;
+b.insert(x); b.getMax()
+
+\end{lstlisting}
+
+\subsection{Mobius + Mertens}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Computes primes up to N using sieve in O(N log log N).
+ * Computes for each number:
+ * - smallest prime factor (spf),
+ */
+const int mxN = 50000100;
+vector<int> spf(mxN), mob(mxN), prefixMob(mxN);
+void precompute () {
+  iota(all(spf), 0);
+  for (int i = 2; i * i < mxN; ++i) {
+    if (spf[i] == i) {
+      for (int j = i*i; j < mxN; j += i) {
+        spf[j] = spf[i];
+      }
+    }
+  }
+  mob[1] = 1, prefixMob[1] = 1;
+  for (int i = 2; i < mxN; ++i) {
+    if (spf[i] == i) mob[i] = -1;
+    else {
+      int p = spf[i], x = i / p;
+      if (x % p == 0) mob[i] = 0;
+      else mob[i] = -mob[x];
+    }
+    prefixMob[i] = prefixMob[i-1] + mob[i];
+  }
+}
+unordered_map<ll, ll> dp;
+int getMertens (ll n) {
+  if (n < mxN) return prefixMob[n];
+  if (dp.count(n)) return dp[n];
+  ll ans = 1;
+  for (ll i = 2, nxt; i <= n; i = nxt + 1) {
+    // 5/3 = 1, 5/1 = 5, range [3, 5] cover same mobious[q]
+    ll q = n / i, nxt = n / q;
+    ans -= (nxt - i + 1) * getMertens(q);
+  }
+  return dp[n] = ans;
+}
+
+void Din() {
+  ll n;
+  cin >> n;
+  ll sq = sqrtl(n);
+  ll ans = 0, last = 0;
+  for (ll i = 1, nxt; i <= sq; i = nxt + 1) {
+    // same like getMertens but cover range for square
+    ll val = n / (i*i);
+    ll nxt_sq = sqrtl(n/val);
+    nxt = min(sq, nxt_sq);
+    ll curr = getMertens(nxt);
+    ans += (curr - last) * val; // inclusion/exclusion
+    last = curr;
+  }
+  cout << ans << '\n';
+}
+\end{lstlisting}
+
+\subsection{Segmented Sieve}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Find primes in range [L, R] in O((R-L+1) * sqrt(R))
+ */
+void Din() {
+  sieve(); // precalculate
+  int lb, rb;
+  cin >> lb >> rb;
+  vector<int> primes;
+  for (int i = 2; i * i <= rb; ++i) {
+    if (isPrime[i]) primes.pb(i);
+  }
+  vector<bool> ans(rb - lb + 1, 1);
+  for (auto &i : primes) {
+    int k = (lb / i) * i; // First Multiple of J......
+    if (k < lb) k += i;
+    for (int j = max(k, i * i); j <= rb; j += i) {
+      ans[j - lb] = 0;
+    }
+  }
+  for (int i = max(lb, 2); i <= rb; ++i) {
+    if (ans[i-lb]) cout<<i<<'\n';
+  } cout << '\n';
+}
+\end{lstlisting}
+
+\subsection{Miller Rabin}\label{sec:miller}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(log n)
+In miller rabin, it holds,
+    a^d = 1 (mod N) or,
+    a^(2^s*d) = n - 1 (mod n)
+Used for prime number check upto 7e18.
+ */
+bool millerRabin(ll n) {
+  if (n == 2 || n == 3) return 1;
+  if (n <= 1 || n % 2 == 0) return 0;
+  ll d = n - 1; // need [ n-1 = a^s*d 1<a<n-1, d is Odd ]
+  while (d % 2 == 0) {d >>= 1;}
+  vector<ll> pfs = {2, 3, 5, 7, 11, 13, 29, 37, 43};
+  for (auto &x : pfs) {
+    if (x >= n) return 1; 
+    ll curr_d = d;
+    ll mod = binExp(x, curr_d, n);
+    if (mod != 1) {
+      while (curr_d != n - 1 && mod != n - 1) {
+        mod = binMul(mod, mod, n);
+        curr_d *= 2;
+      }
+      if (mod != n - 1) return 0;
+    }
+  }
+  return 1;
+}
+\end{lstlisting}
+
+
+\subsection[Requires Miller-Rabin (Sec.~\ref{sec:miller})] {Pollard Rho}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * First pre-calculate SPF and primes
+ * Factorize of a number <= 1e18.
+ * Time: O(N^(1/4) * O(logN^3)[miller].
+ */
+ll add_mod(ll a, ll b, ll mod) {
+  return ((a += b) >= mod ? a-mod:a);
+}
+ll mul_mod(ll a, ll b, ll mod) {
+  ll ans = ((__int128) a * b) % mod;
+  return ans;
+}
+ll pollardRho(ll n) {
+  mt19937 rnd(chrono::steady_clock::now().time_since_epoch().count());
+  ll x = rnd() % n, y = x, c = rnd() % n; // also fine [0, 0, 1]
+  ll step = 30, prd = 2, q;
+  auto f = [&](ll a)->ll {
+    return add_mod(mul_mod(a, a, n), c, n);
+  };
+  while (step++ % 40 || __gcd(prd, n) == 1) {
+    if (x == y) {x = ++c; y = f(x);}
+    q = mul_mod(prd, abs(x - y), n);
+    if (q) prd = q;
+    x = f(x), y = f(f(y));
+  }
+  return __gcd(prd, n);
+}
+vector<ll> factorize(ll n) {
+  if (n == 1) return {};
+  if (miller(n)) return {n};
+  vector<ll> ans, add;
+  while (n > 1 && n < mxN) {
+    ans.pb(spf[n]); n /= spf[n];
+  }
+  if (n >= mxN) {
+    ll x = pollardRho(n);
+    ans = factorize(x);
+    add = factorize(n / x);
+    ans.insert(ans.end(), all(add));
+  }
+  return ans;
+}
+// Usage:
+// auto ans = factorize(n); sort(all(ans));
+\end{lstlisting}
+
+\subsection{FFT}
+\begin{lstlisting}[style=colorcpp]
+struct Cx {
+  dbl a, b;
+  Cx (dbl _a = 0, dbl _b = 0) : a(_a), b(_b) {}
+  Cx operator+(Cx o) const { return Cx(a+o.a, b+o.b); }
+  Cx operator-(Cx o) const { return Cx(a-o.a, b-o.b); }
+  Cx operator*(Cx o) const { return Cx(a*o.a-b*o.b, a*o.b+b*o.a); }
+};
+void FFT (vector<Cx> &p, bool inv=0) {
+  int n = sz(p);
+  static vector<Cx> rt(2, Cx(1));
+  for (int z = sz(rt); z<n; z *= 2) {
+    rt.resize(2*z);
+    for (int j = 0; j < z; ++j) {
+      ld g = PI*j/z;
+      rt[z+j] = Cx(cosl(g), sinl(g));
+    }
+  }
+  for (int i = 1, j = 0; i<n; ++i){
+    int b = n >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j ^= b;
+    if (i < j) swap(p[i], p[j]);
+  }
+  for (int z = 1; z<n; z *= 2) {
+    for (int i = 0; i<n; i += 2*z){
+      for (int j = 0; j<z; ++j){
+        Cx t=rt[z+j]*p[i+j+z];
+        p[i+j+z] = p[i+j]-t;
+        p[i+j] = p[i+j]+t;
+      }
+    }
+  }
+  if (inv) {
+    reverse(p.begin()+1, p.end());
+    for (auto &x : p)
+      x.a /= n, x.b /= n;
+  }
+}
+
+template<class T>
+vector<ll> mulFFT (vector<T> &a, vector<T> &b) {
+  if (!sz(a) || !sz(b)) return {};
+  int nm = sz(a)+sz(b)-1, n = 1;
+  while (n < nm) n *= 2;
+  vector<Cx> x(n);
+  for (int i = 0; i < n; ++i) {
+    if (i < sz(a)) x[i].a = a[i];
+    if (i < sz(b)) x[i].b = b[i];
+  }
+  FFT(x);
+  for (auto &c : x) c = c * c;
+  FFT(x, 1);
+  vector<ll> ans(nm);
+  for (int i = 0; i < nm; ++i)
+    ans[i] = llround(x[i].b / 2);
+  return ans;
+}
+// Usage: vll a = {1, 2, 3}, b = {4, 5};
+// auto c = mulFFT(a, b); // exact integers (no mod), negatives OK
+// c[i] = coefficients of x^i.
+\end{lstlisting}
+
+
+
+\subsection[Requires Binary Exponential (Sec.~\ref{sec:binexp})] {NTT}
+\begin{lstlisting}[style=colorcpp]
+const int mod = 998244353;
+// NTT<M>: M = c*2^k+1 prime (998244353: len<=2^23, 167772161: 2^25, 469762049: 2^26), root R=3
+template<int M, int R = 3> struct NTT {
+// binExp() {...}
+void run(vll &p, bool inv = 0){
+  int n = sz(p);
+  assert((M-1) % n == 0); // too big
+  vll rt(2, 1);
+  for (int z = sz(rt); z < n; z*=2) {
+    rt.resize(2*z);
+    ll g = binExp(R, (M-1)/ (2*z));
+    rt[z] = 1;
+    for (int k = 1; k < z; ++k) 
+      rt[z+k] = rt[z+k-1]*g%M;
+  }
+  for (int i = 1, j = 0; i < n; ++i){
+    int b = n >> 1;
+    for (; j & b; b>>=1) j ^= b;
+    j ^= b;
+    if (i < j) swap(p[i], p[j]);
+  }
+  for (int z = 1; z < n; z *= 2) {
+    for (int i = 0; i < n; i += 2*z) {
+      for (int k = 0; k < z; ++k) {
+        ll x = p[i+k], y = p[i+k+z] * rt[z+k] % M;
+        p[i+k] = x+y >= M ? x+y-M : x+y;
+        p[i+k+z] = x-y < 0 ? x-y+M : x-y;
+      }
+    }
+  }
+  if (inv) {
+    reverse(p.begin()+1, p.end());
+    ll ni = binExp(n, M-2);
+    for (auto &x : p) x = x*ni%M;
+  }
+}
+vll mul(vll a, vll b) {
+  if (!sz(a) || !sz(b)) return {};
+  for (auto &x : a) x = (x%M+M)%M;
+  for (auto &x : b) x = (x%M+M)%M;
+  int nm = sz(a)+sz(b)-1, n = 1;
+  while (n < nm) n *= 2;
+  a.resize(n), b.resize(n);
+  run(a), run(b);
+  for (int i = 0; i < n; ++i)
+    a[i] = a[i] * b[i] % M;
+  run(a, 1); a.resize(nm);
+  return a;
+}
+};
+// Any modulus M (1e9+7, 1e9+9, ...), M <= ~2e9, |a|+|b|-1 <= 2^23. 3 NTTs + Garner CRT.
+// 998244353, 167772161, 469762049
+vll mulMod(vll a, vll b, ll M) {
+  if (!sz(a) || !sz(b)) return {};
+  for (auto &x : a) x = (x%M+M)%M;
+  for (auto &x : b) x = (x%M+M)%M;
+  const ll p1 = (119 << 23)+1, p2 = (5 << 25)+1, p3 = (7 << 26)+1;
+  NTT<p1> x; NTT<p2> y; NTT<p3> z;
+  auto r = x.mul(a, b), s = y.mul(a, b), t = z.mul(a, b);
+  ll k1 = y.binExp(p1, p2-2), k2 = z.binExp(p1*p2%p3, p3-2), p12 = p1%M*(p2%M)%M;
+  for (int i = 0; i < sz(r); ++i) {
+    ll j1 = ((s[i]-r[i])%p2+p2) % p2 * k1 % p2;
+    ll j2 = ((t[i]-r[i]-p1 % p3 * j1)%p3 + p3)%p3 * k2%p3;
+    r[i] = (r[i]%M+p1%M * j1 + p12 * j2) % M;
+  }
+  return r;
+}
+// usage:
+// NTT<mod> t;
+// auto d = t.mulNTT(a, b); // mod 998244353
+// auto e = mulMod(a, b, 1000000007); // any mod
+\end{lstlisting}
+
+\subsection{Phi Function}
+\begin{align*}
+& \text{If } \gcd(x, m) = 1, \quad x^{\phi(m)} \equiv 1 \pmod{m} \\
+& \text{If } \gcd(x, m) = 1, \quad x^n \equiv x^{n \bmod \phi(m)} \pmod{m}
+\end{align*}
+
+Euler\'s Totient function $\phi(n)$ counts the number of integers from $1$ to $n$ that are coprime with $n$.
+
+\textbf{1. Computing $\phi(1)$ to $\phi(n)$:}
+
+\begin{lstlisting}[style=colorcpp]
+// Time: O(N log log N) 
+void phi_1_to_n(int n) {
+  vector<int> phi(n + 1);
+  for (int i = 0; i <= n; i++)
+    phi[i] = i;
+
+  for (int i = 2; i <= n; i++) {
+    if (phi[i] == i) {  
+      for (int j = i; j <= n; j += i)
+        phi[j] -= phi[j] / i; 
+    }
+  }
+}
+\end{lstlisting}
+
+\paragraph{2. Computing $\phi(n)$ for a single number $n$ in $O(\sqrt{n})$:}
+
+This method factorizes $n$ and applies the formula: 
+\[
+\phi(n) = n \times \prod_{p|n} \left(1 - \frac{1}{p}\right)
+\]
+where $p$ are the distinct prime factors of $n$.
+
+\begin{lstlisting}[style=colorcpp]
+// Time: O(sqrt(n)) 
+int phi(int n) {
+  int result = n;
+  for (int i = 2; i * i <= n; i++) {
+    if (n % i == 0) {
+      while (n % i == 0)
+        n /= i;
+      result -= result / i;  // Remove contribution of prime factor i
+    }
+  }
+  if (n > 1)
+    result -= result / n;  // Remove contribution of last prime factor
+  return result;
+}
+\end{lstlisting}
+
+
+
+\subsection{Count GCD(a, b) = X}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(n log n)
+ * Usage: count gcd(x, y) = 1/2/3 etc.
+ * Also can use for Lcm(x, y) = L with modification.
+ */
+void Process() {
+  for (int i = 1; i < mxN; ++i) {
+    for (int j = i; j < mxN; j += i) {
+      ans[i] += freq[j];
+      // for LCM, ans[j] += freq[i];
+    }
+  }
+  for (int i = 1; i < mxN; ++i) {
+    // nC2, can be 3/4/5 etc.
+    if (ans[i] < 2) ans[i] = 0;
+    else ans[i] = nCr(ans[i], 2);
+  }
+  for (int i = mxN - 1; i; --i) {
+    for (int j = 2 * i; j < mxN; j += i) {
+      ans[i] -= ans[j];
+    }
+  }
+}
+
+/**
+ * Usage example:
+ * ans[6] = count of pair/triple etc. of gcd/lcm equal 6,
+ */
+\end{lstlisting}
+
+\subsection{Count \& SOD of N}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Calculates the count and sum of divisors of a number using its prime factorization.
+ * Precompute spf using Sieve, and prime factors count 
+ * Time complexity:  O(log n)
+ */
+\end{lstlisting}
+\vspace{-0.3em}
+\[
+\text{If }n = P_1^{n_1} \times P_2^{n_2} \times \cdots \times P_k^{n_k} \quad \text{then,}
+\]
+\subsubsection{Count of divisors:}
+\vspace{-1.2em}
+\[
+\text{count} = (n_1 + 1)(n_2 + 1) \cdots (n_k + 1)
+\]
+
+\subsubsection{Sum of divisors:}
+\vspace{-1.2em}
+\begin{align*}
+    \begin{aligned}
+    \text{sum} &= \prod_{i=1}^{k} \frac{P_i^{n_i+1} - 1}{P_i - 1}\\
+    =& \left(1 + P_1 + P_1^2 + \cdots + P_1^{n_1}\right) \times \cdots \\ 
+    &\times \left(1 + P_k + P_k^2 + \cdots + P_k^{n_k}\right)
+\end{aligned}
+\end{align*}
+
+\small{\textbf{Example:} For \(36 = 2^2 \times 3^2\),
+\vspace{-0.8em}
+\[
+\text{count} = (2+1)(2+1) = 9
+\]
+\vspace{-0.8em}
+\[
+\text{sum} = \frac{2^{3} - 1}{2 - 1} \times \frac{3^{3} - 1}{3 - 1} = 7 \times 13 = 91
+\]
+}
+
+\subsubsection{Product of divisors:}
+\begin{align*}
+    \text{product} 
+    &= N^{d/2} \\
+    &= \left(P_1^{n_1} \cdot P_2^{n_2} \cdots P_k^{n_k} \right)^{\frac{1}{2} \prod_{i=1}^{k} (n_i + 1)} \\
+    \intertext{If $d$ is odd (Perfect Square):}
+    \text{product} 
+    &= N^{\frac{d-1}{2}} \times \sqrt{N} \\
+    &= N^{\frac{d}{2}} \times \sqrt{N}^{\, d \bmod 2}
+\end{align*}
+
+
+
+\subsection{Sum of Divisors [1...N]}
+
+\begin{lstlisting}[style=colorcpp]
+ll sumOfDivisors(ll N) {
+    ll sum = 0;
+    for (ll i = 1; i <= N; i++) {
+        sum += i * (N / i);
+    }
+    return sum;
+}
+\end{lstlisting}
+\vspace{-0.8em}
+\small{
+% \textbf{Formula:}
+\[
+\text{SOD of all numbers from } 1 \text{ to } N = \sum_{i=1}^{N} i \cdot \left\lfloor \frac{N}{i} \right\rfloor
+\]
+
+\textbf{Explanation:}  
+Every number \(i\) is a divisor of exactly \(\left\lfloor \frac{N}{i} \right\rfloor\) numbers between 1 and \(N\), so we add \(i \times \left\lfloor \frac{N}{i} \right\rfloor\) to the total sum.
+\vspace{0.5em}
+\textbf{Example:} For \(N = 2\),
+\vspace{-1.2em}
+\[
+\text{Sum} = 1 \cdot \left\lfloor \frac{2}{1} \right\rfloor + 2 \cdot \left\lfloor \frac{2}{2} \right\rfloor = 1 \cdot 2 + 2 \cdot 1 = 4
+\]
+}
+
+
+\subsection{Power of a Prime in $n!$}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * This counts how many times p divides n!
+ * Time: O(log_p n)
+ */
+
+ll largestPower(ll n, ll p) {
+    if (n < 0 || p < 2) return 0;
+    ll x = 0;
+    while (n) {n /= p; x += n; }
+    return x;
+}
+\end{lstlisting}
+
+\vspace{0.5em}
+\small{
+\textbf{Formula:}
+\[
+e = \left\lfloor \frac{n}{p} \right\rfloor + \left\lfloor \frac{n}{p^2} \right\rfloor + \left\lfloor \frac{n}{p^3} \right\rfloor + \cdots
+\]
+
+\vspace{0.5em}
+\textbf{Example:} Find the power of 5 in \(100!\)
+\[
+e = \left\lfloor \frac{100}{5} \right\rfloor + \left\lfloor \frac{100}{25} \right\rfloor + \left\lfloor \frac{100}{125} \right\rfloor
+= 20 + 4 + 0 = 24
+\]
+
+\textbf{Answer:} The power of 5 in \(100!\) is \(\boxed{24}\).
+}
+
+
+

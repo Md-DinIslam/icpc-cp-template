@@ -1,0 +1,59 @@
+\section{Template}
+\begin{lstlisting}[style=colorcpp]
+#pragma GCC optimize("O3,unroll-loops")
+// #pragma GCC optimize("Ofast") // avoid in geo
+#include <bits/stdc++.h>
+using namespace std;
+#ifdef LOCAL
+#include "debug.h"
+#else
+#define dbg(x...)
+#endif
+#define ll long long
+#define ull unsigned long long
+#define i128 __int128
+#define dbl double
+#define ld long double
+#define vi vector<int>
+#define pii pair<int, int>
+#define arr array
+#define pb push_back
+#define all(x) (x).begin(), (x).end()
+#define sz(x) (int)(x).size()
+#define rep(i, a, n) for (int i = a; i < n; ++i)
+#define MEM(a, x) memset(a, x, sizeof(a))
+const ld PI = acosl(-1), EPS = 1e-9;
+// 128-bit output
+ostream& operator<<(ostream &os, i128 x) {
+  if (x < 0) return os << '-' << -x;
+  if (x > 9) os << x / 10;
+  return os << (char)(x % 10 + '0');
+}
+// Fast RNG (use mt19937_64 for 64-bit)
+mt19937 rng(chrono::steady_clock::now()
+  .time_since_epoch().count());
+int main() {
+ios_base::sync_with_stdio(false);
+  cin.tie(NULL);
+  // solve();
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{Run C++ \& Python}
+\begin{lstlisting}[style=colorcpp]
+// a single line & -O2, O = not zero
+g++ "$1.cpp" -o "$1" -std=c++20 -O2 -fsanitize=address,undefined -DLOCAL -Wall -Wextra -Wshadow && timeout 5s "./$1" < input.txt > output.txt
+// run python
+timeout 5s python3 "$1.py" < input.txt > output.txt 2> error.txt
+// In windows replace out to exe
+//cmd: chmod +x run
+//run cmd: ./run fileName
+\end{lstlisting}
+
+\subsection{Run Interactive}\label{sec:irun}
+\begin{lstlisting}[style=colorcpp]
+g++ "$1.cpp" -o "$1" -std=c++17 -O2 -DLOCAL && g++ judge.cpp -o judge -std=c++17 -O2 && rm -f p && mkfifo p && timeout 3s bash -c "./$1 < p | ./judge > p"; rm -f p
+// cmd: chmod +x irun
+// ./irun sol
+\end{lstlisting}

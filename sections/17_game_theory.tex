@@ -1,0 +1,235 @@
+\section{Game Theory}
+
+\subsection{Basic Concepts}
+\begin{itemize}[left=0pt, itemsep=5pt]
+    \item \textbf{Impartial Game:} Legal moves depend only on the state, not on who is playing.
+    \item \textbf{Sequential:} Players take alternate turns.
+    \item \textbf{Winning State:} If it can give opponent a losing state.
+    \item \textbf{Losing State:} If from this only winning states can be given to opponent.
+    \item \textbf{Strategy:} Move to a losing state for opponent.
+    \item \textbf{Example:}
+    
+    \textbf{Rules:} Remove 1, 2, or 3 stones. Last move wins.
+    
+    \vspace{0.5em}
+    \begin{center}
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{ccccccccc}
+    \toprule
+    \textbf{State} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+    \midrule
+    \textbf{Type}  & L & W & W & W & L & W & W & W \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+\end{itemize}
+
+\textbf{Pattern:} Losing states every 4 steps (0,4,8,...)
+
+\vspace{1em}
+
+\subsection{Standard Nim Game}
+\noindent
+\textbf{Rules:} \( n \) piles, remove any number from one pile. Last move wins.
+
+\vspace{0.5em}
+\noindent
+\textbf{Strategy:}
+\begin{itemize}[left=0pt, itemsep=5pt]
+    \item Compute XOR sum of all piles.
+    \item If XOR \(\neq 0\), first player wins.
+    \item Else, first player loses.
+\end{itemize}
+
+\vspace{0.5em}
+
+\noindent
+\textbf{Example:}
+\begin{itemize}[left=0pt, itemsep=3pt]
+    \item Piles = \{5, 7, 13, 9\}
+    \item XOR = \(5 \oplus 7 \oplus 13 \oplus 9 = 6 \Rightarrow\) Win
+    \item Make a move to make the XOR 0, which creates a losing state for the opponent (e.g., \(13 \rightarrow 11\)).
+\end{itemize}
+
+\vspace{1em}
+
+\subsection{Mis\`ere Nim}
+\noindent
+\textbf{Rules:} Last move loses.
+
+\vspace{0.5em}
+\noindent
+\textbf{Strategy:}
+\begin{itemize}[left=0pt, itemsep=3pt]
+    \item All piles 1: Even count \(\Rightarrow\) Win, Odd \(\Rightarrow\) Lose.
+    \item Otherwise: Standard Nim strategy.
+\end{itemize}
+
+\vspace{1em}
+
+\subsection{Bogus Nim}
+\noindent
+\textbf{Rules:} Standard Nim, except players can also \emph{add} stones back to a pile (from a finite pocket). Last move wins.
+
+\vspace{0.3em}
+\noindent
+\textbf{Strategy:} Pockets are irrelevant—if opponent adds $k$ stones, immediately remove those $k$ stones. Solve using normal Nim XOR.
+
+\vspace{1em}
+
+\subsection{Staircase Nim}
+\noindent
+\textbf{Rules:} Coins move from stair $i$ to $i-1$ (1-indexed; stair $0$ = ground/removed). Last move wins.
+
+\vspace{0.3em}
+\noindent
+\textbf{Strategy:} Only \textbf{odd-numbered stairs} ($1, 3, 5, \dots$) matter. XOR their coin counts as standard Nim piles.
+
+\vspace{1em}
+
+\subsection{Sprague-Grundy Theorem}
+\noindent
+\textbf{Theory:} Every impartial game is equivalent to a Nim game using Grundy numbers.
+
+\vspace{0.5em}
+\noindent
+\textbf{Grundy Number:} Minimum Excludant (MEX) of all reachable states' Grundy numbers.
+
+\vspace{0.5em}
+\noindent
+\textbf{Rule:}
+\begin{itemize}[left=0pt, itemsep=3pt]
+    \item Compute Grundy numbers for all piles.
+    \item XOR them.
+    \item If result \(\neq 0\), first player wins.
+\end{itemize}
+
+\vspace{0.5em}
+\noindent
+\textbf{Example (remove $1$ to $\lfloor n/2 \rfloor$ stones):}
+\begin{itemize}[left=0pt, itemsep=2pt]
+    \item $g(0)=0,\; g(1)=0,\; g(2)=\text{MEX}\{0\}=1,\; g(3)=0,\; g(4)=2$
+    \item Shortcut: $g(2k)=k$, \; $g(2k+1)=g(k)$.
+    \item Piles $\{5,2,1,4\} \Rightarrow g=\{1,1,0,2\} \Rightarrow \text{XOR}=2 \Rightarrow$ Win.
+\end{itemize}
+
+\vspace{1em}
+
+\subsection{Pile Splitting Game}
+\noindent
+\textbf{Rules:} Split a pile into two unequal parts.
+
+\vspace{0.5em}
+
+\noindent
+\textbf{Strategy:} Grundy number of pile \(n\) is:  
+\begin{align*}
+g(n) = \text{MEX}\{g(i) \oplus g(n - i)\}, \quad 1 \leq i < \frac{n}{2}
+\end{align*}
+
+\noindent
+\textbf{Example:}  
+\begin{align*}    
+    g(5) = \text{MEX}\{g(1) \oplus g(4),\ g(2) \oplus g(3)\}
+\end{align*}
+
+\vspace{1em}
+
+\subsection{Grundy + XOR (Multiple Games)}
+\noindent
+\textbf{Theorem:} Total Grundy number of a game = XOR of Grundy numbers of subgames.
+
+\vspace{0.5em}
+\noindent
+\textbf{Win:} If XOR \(\neq 0\), first player wins.
+
+\vspace{1em}
+
+\subsection{Green Hackenbush (Graph Game)}
+\noindent
+\textbf{Concept:} Edges rooted at ground; removing an edge deletes any part disconnected from ground.
+
+\vspace{0.3em}
+\noindent
+\textbf{Tree (Colon Principle):} $g(\text{leaf}) = 0$, and for internal node $u$:
+\[
+  g(u) = \bigoplus_{v \in \text{child}(u)} \big(g(v) + 1\big)
+\]
+{\footnotesize\textit{Graph cycles (Fusion): even cycle $\to$ contract ($g=0$); odd cycle $\to$ 1 edge ($g=1$).}}
+
+\vspace{1em}
+
+\subsection{Beatty's Theorem and Wythoff's Game}
+
+\textbf{Beatty Sequence:}  
+For an irrational number \(r > 1\), the Beatty sequence \(B_r\) is defined as:  
+\[
+B_r = \{\lfloor n r \rfloor \mid n = 1, 2, 3, \ldots \}
+\]
+
+\vspace{0.5em}
+
+\textbf{Beatty's Theorem:}  
+If \(r, s > 1\) are irrational numbers such that  
+\[
+\frac{1}{r} + \frac{1}{s} = 1,
+\]
+then the Beatty sequences \(B_r\) and \(B_s\) partition the positive integers without overlap, i.e., every positive integer appears exactly in one of these sequences.
+
+\vspace{1em}
+
+\textbf{Wythoff's Game:} Two piles. Remove any number from one pile or the same number from both piles. Losing positions follow Beatty sequences.
+
+\vspace{0.5em}
+
+\noindent
+\textbf{Losing Positions:}
+\[
+  (A_n, B_n) = \big(\lfloor n\phi \rfloor,\; \lfloor n\phi^2 \rfloor\big)
+\]
+where $\phi = \frac{1+\sqrt{5}}{2} \approx 1.618$ and $B_n = A_n + n$.\\
+{\footnotesize\textit{Fast check for $(a, b)$ ($a \le b$):} $n = b - a$; losing $\iff a = \lfloor n\phi \rfloor$.}
+
+\vspace{0.5em}
+\noindent
+\textbf{Example:}  
+For \(n = 1, 2, 3\):  
+\[
+\begin{aligned}
+(A_1, B_1) &= (\lfloor 1 \times 1.618 \rfloor, \lfloor 1 \times 2.618 \rfloor) = (1, 2), \\
+(A_2, B_2) &= (\lfloor 2 \times 1.618 \rfloor, \lfloor 2 \times 2.618 \rfloor) = (3, 5), \\
+(A_3, B_3) &= (\lfloor 3 \times 1.618 \rfloor, \lfloor 3 \times 2.618 \rfloor) = (4, 7).
+\end{aligned}
+\]
+
+These pairs represent losing positions where the player to move will lose with optimal play.
+
+\vspace{1em}
+
+\subsection{Other Useful Games}
+\begin{itemize}[left=0pt, itemsep=3pt]
+    \item \textbf{Take-Away Game:} Remove 1 to \(k\) stones. Last move wins. Losing positions repeat every \((k+1)\).
+    \item \textbf{Kayles Game:} Remove 1 or 2 adjacent pins. Uses Sprague-Grundy theorem.
+\end{itemize}
+
+\vspace{1em}
+
+\subsection{Techniques Summary}
+\begin{itemize}[left=0pt, itemsep=3pt]
+    \item \textbf{Brute Force:} Try small states to find patterns.
+    \item \textbf{Use MEX:} When computing Grundy numbers for a single pile.
+    \item \textbf{Use XOR:} When combining multiple independent games.
+    \item \textbf{Use Large constraint:} Calculate for little constraint and then find pattern.
+    \item \textbf{For pattern: } Calculate by mod for large constraint.
+\begin{lstlisting}[style=colorcpp]   
+if(x >= minMatchInd){
+  set<int> patIndex = {0, 12, 16, 30}; // minMatchInd = 0;
+  int mod = HighMatchInd - minMatchInd;
+  int newInd = (x - minMatchInd) % mod;
+  if(patIndex.find(newInd)==patIndex.end()){
+    // Win
+  }
+}
+\end{lstlisting}
+
+\end{itemize}

@@ -1,0 +1,115 @@
+\usepackage[a4paper,landscape,
+  top=1.5cm,
+  bottom=0.5cm,
+  left=1cm,
+  right=.5cm,
+  headsep=0.2cm,  % ↓ Distance between header and text body
+  footskip=0.1cm  % ↓ Distance between footer and text body
+]{geometry}
+
+\setlength{\headwidth}{\textwidth}
+\setlength{\headheight}{10pt}
+\setlength{\columnseprule}{0.3pt}
+\setlength{\columnsep}{10pt}
+\raggedcolumns
+\setlength{\jot}{0pt}
+
+\allowdisplaybreaks
+\interdisplaylinepenalty=0
+
+\setlist{
+  labelsep=0pt,
+  topsep=0pt,
+  itemsep=0pt,
+  partopsep=0pt,
+  parsep=0pt
+}
+
+% Reduce spacing around equations
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}
+\setlength{\belowdisplayshortskip}{0pt}
+
+\fancyhf{}
+\lhead{\TeamName}
+\chead{\UniversityName}
+\rhead{\thepage}
+\cfoot{} % Footer is empty
+
+% Star-safe optional subtitle for \section & \subsection (keeps TOC clean)
+\makeatletter
+\let\oldsection\section
+\renewcommand{\section}{\@ifstar{\oldsection*}{\@mysection}}
+\newcommand{\@mysection}[2][]{%
+  \if\relax\detokenize{#1}\relax%
+    \oldsection{#2}%
+  \else
+    \oldsection[#2]{#2\\{\normalfont\footnotesize\textit{#1}}}%
+  \fi
+}
+\let\oldsubsection\subsection
+\renewcommand{\subsection}{\@ifstar{\oldsubsection*}{\@mysubsection}}
+\newcommand{\@mysubsection}[2][]{%
+  \markright{#2}%
+  \if\relax\detokenize{#1}\relax%
+    \oldsubsection{#2}%
+  \else
+    \oldsubsection[#2]{#2\\{\normalfont\footnotesize\textit{#1}}}%
+  \fi
+}
+\makeatother
+
+% Clean tight spacing around headers
+\titlespacing{\section}{0pt}{0.45em}{0.25em}
+\titlespacing{\subsection}{0pt}{0.35em}{0.15em}
+\titlespacing{\subsubsection}{0pt}{0.25em}{0em}
+
+% Unbreakable top & bottom rule box for section headers
+\newcommand{\secbox}[1]{%
+  \noindent\begin{minipage}{\linewidth}%
+    \raggedright
+    \hrule height 0.8pt\vspace{3pt}%
+    (\thesection)\hspace{5pt}#1\par%
+    \vspace{3pt}\hrule height 0.8pt%
+  \end{minipage}%
+}
+
+% Unbreakable full-width bottom rule for subsection headers
+\newcommand{\subsecbox}[1]{%
+  \noindent\begin{minipage}{\linewidth}%
+    \raggedright
+    (\thesubsection)\hspace{4pt}#1\par%
+    \vspace{2pt}\hrule height 0.4pt%
+  \end{minipage}%
+}
+
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries}
+  {}
+  {0pt}
+  {\secbox}
+
+\titleformat{name=\section,numberless}[block]
+  {\normalfont\Large\bfseries}
+  {}
+  {0pt}
+  {}
+
+\titleformat{\subsection}[block]
+  {\bfseries\large}
+  {}
+  {0pt}
+  {\subsecbox}
+
+\titleformat{name=\subsection,numberless}[block]
+  {\bfseries\large}
+  {}
+  {0pt}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {(\thesubsubsection)}
+  {3pt}
+  {}

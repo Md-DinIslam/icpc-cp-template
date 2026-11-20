@@ -1,0 +1,391 @@
+% \section{Dynamic Programming}
+% \subsection{Coin Change (\# Ways)}
+% \textbf{Time:} $O(n \cdot \text{sum})$, \textbf{Space:} $O(\text{sum})$
+% \begin{lstlisting}[style=colorcpp]
+% int coinChangeBottomUp(vector<int>& coins, int sum) {
+%     vector<int> dp(sum + 1, 0);
+%     dp[0] = 1;
+%     for (int coin : coins) {
+%         for (int i = coin; i <= sum; i++) {
+%             dp[i] += dp[i - coin];
+%         }
+%     }
+%     return dp[sum];
+% }
+% \end{lstlisting}
+% % \textbf{Time:} $O(n \cdot \text{sum})$, \textbf{Space:} $O(\text{sum})$
+
+% \vspace{10pt}
+
+% \subsection{0/1 Knapsack}
+% \textbf{Time:} $O(n \cdot \text{w})$, \textbf{Space:} $O(n \cdot \text{w})$
+% \begin{lstlisting}[style=colorcpp]
+% int knapSack(int W, int wt[], int val[], int n) {
+%     int dp[W + 1];
+%     memset(dp, 0, sizeof(dp));
+    
+%     for (int i = 1; i <= n; i++) {
+%         for (int w = W; w >= 0; w--) {
+%             if (wt[i - 1] <= w)
+%                 dp[w] = max(dp[w], dp[w - wt[i - 1]] + val[i - 1]);
+%         }
+%     }
+%     return dp[W];
+% }
+% \end{lstlisting}
+
+
+% \subsection{Bitmask DP – Assignment}
+% \begin{itemize}[left=0pt, itemsep=0pt]
+%   \item \textbf{Time:} \(O(n \cdot 2 ^ n),\ \textbf{Space:} O(n \cdot 2 ^ n)\)
+% \end{itemize}
+% \begin{lstlisting}[style=colorcpp]
+% int n;
+% vector<vector<int>> v(17, vector<int>(17, 0));
+% vector<vector<int>> dp(17, vector<int>(1 << 16, -1));
+
+% int getDP(int row, int BitVal) {
+%     if (row >= n) return 0;
+
+%     if (dp[row][BitVal] != -1)
+%         return dp[row][BitVal];
+
+%     int mx = 0;
+%     for (int i = 0; i < n; i++) {
+%         int mask = (1 << i);
+%         if (BitVal & mask) {
+%             mx = max(mx, v[row][i] + getDP(row + 1, BitVal - mask));
+%         }
+%     }
+
+%     return dp[row][BitVal] = mx;
+% }
+
+% void solve() {
+%     cin >> n;
+
+%     for (int i = 0; i < n; i++)
+%         for (int j = 0; j < n; j++)
+%             cin >> v[i][j];
+
+%     int ans = getDP(0, (1 << n) - 1);
+%     cout << ans << endl;
+% }
+% \end{lstlisting}
+
+% \textbf{Problem:} Find the maximum sum of pairings from an $n \times n$ matrix where each row must be assigned a unique column.
+
+% \subsection{DP with Prefix Sum}
+% \begin{itemize}[left=0pt, itemsep=0pt]
+%   \item \textbf{Time:} \(O(n \cdot x),\ \textbf{Space:} O(x)\)
+% \end{itemize}
+% \begin{lstlisting}[style=colorcpp]
+% ll mod = 1e9+7;
+% vector<ll> dp;
+% vector<ll> pref;
+
+% ll prefDP(ll n, ll x, vector<ll> &v){
+%     dp.assign(x+1, 0);
+%     pref.assign(x+1, 1);
+%     dp[0] = 1;
+%     for(int i = 1; i <= n; i++){
+%         for(int k = 1; k <= x; k++){    
+%             dp[k] = pref[k];
+%             ll left = max(k - v[i], 0ll);
+%             if(left > 0){
+%                 dp[k] -= pref[left - 1];
+%             }
+%             dp[k] = (dp[k] + mod) % mod;
+%         }
+%         for(int i = 1; i <= x; i++){
+%             pref[i] = (pref[i - 1] + dp[i]) % mod;
+%         }   
+%     }
+%     return dp[x];
+% }
+% \end{lstlisting}
+
+
+% \subsection{LIS}
+% \begin{itemize}[left=0pt, itemsep=0pt]
+%   \item \textbf{Time Complexity:} \(O(n \log n)\)
+%   \item \textbf{Space Complexity:} \(O(n)\)
+% \end{itemize}
+
+% \begin{lstlisting}[style=colorcpp]
+% \\ Time Complexity: O(n log n)
+% void solve(){
+%     ll n;
+%     cin >> n;
+%     ll arr[n];
+%     for(int i = 0; i < n; i++)
+%         cin >> arr[i];
+
+%     vector<ll> v;
+%     v.push_back(arr[0]);
+
+%     for(int i = 1; i < n; i++){
+%         if(arr[i] > v.back())
+%             v.push_back(arr[i]);
+%         else {
+%             int ind = lower_bound(v.begin(), v.end(), arr[i]) - v.begin();
+%             v[ind] = arr[i];
+%         }
+%     }
+%     cout << v.size() << endl;
+% }
+% \end{lstlisting}
+
+% \subsection{LCS}
+% \begin{itemize}[left=0pt, itemsep=0pt]
+%   \item \textbf{Time Complexity:} $O(m \times n)$
+%   \item \textbf{Space Complexity:} $O(m \times n)$
+% \end{itemize}
+% \begin{lstlisting}[style=colorcpp]
+% void lcs(string a, string b, int m, int n) {
+% vector<vector<int>> dp(n + 1, vector<int> (m + 1));
+%     for (int i = 1; i <= n; ++i) {
+%         for (int j = 1; j <= m; ++j) {
+%             if (a[i] == b[j]) {
+%                 dp[i][j] = max(dp[i][j], dp[i - 1][j - 1] + 1);
+%             }
+%             else {
+%                 dp[i][j] = max(dp[i][j - 1], dp[i - 1][j]);
+%             }
+%         }
+%     }
+%     vector<int> ans;
+%     int i = n, j = m;
+%     while (i > 0 && j > 0) {
+%         if (a[i] == b[j]) {
+%             ans.push_back(a[i]);
+%             i -= 1, j -= 1;
+%         }
+%         else {
+%             if (dp[i - 1][j] >= dp[i][j - 1]) {
+%                 i -= 1;
+%             }
+%             else j -= 1;
+%         }
+%     }
+% }
+% \end{lstlisting}
+
+
+
+\section{Dynamic Programming}
+
+\subsection{0/1 Knapsack}
+\textbf{Time:} $O(n \cdot W)$, \textbf{Space:} $O(W)$
+\begin{lstlisting}[style=colorcpp]
+ll knap01(int n, int W,
+          vector<int>& wt, vector<ll>& val){
+  vector<ll> dp(W + 1, 0);
+  for (int i = 0; i < n; i++)
+    for (int w = W; w >= wt[i]; w--)
+      dp[w] = max(dp[w],
+                  dp[w - wt[i]] + val[i]);
+  return dp[W];
+}
+\end{lstlisting}
+
+\subsection{Coin Change (\# Ways)}
+\textbf{Time:} $O(n \cdot W)$, \textbf{Space:} $O(W)$
+\begin{lstlisting}[style=colorcpp]
+// Outer coins = Combinations (unorder)
+// Outer W     = Permutations (ordered)
+ll coinWays(vector<int>& coins, int W) {
+  vector<ll> dp(W + 1, 0);
+  dp[0] = 1;
+  for (int c : coins)
+    for (int w = c; w <= W; w++)
+      dp[w] = (dp[w] + dp[w - c]) % mod;
+  return dp[W];
+}
+\end{lstlisting}
+
+\subsection{LIS}
+\textbf{Time:} $O(n \log n)$, \textbf{Space:} $O(n)$
+\begin{lstlisting}[style=colorcpp]
+// lower_bound: strictly incr (<)
+// upper_bound: non-decreasing (<=)
+int LIS(vector<ll>& a) {
+  vector<ll> v;
+  for (ll x : a) {
+    auto it = lower_bound(
+      v.begin(), v.end(), x);
+    if (it == v.end()) v.push_back(x);
+    else *it = x;
+  }
+  return v.size();
+}
+\end{lstlisting}
+
+\subsection{LCS + Reconstruction}
+\textbf{Time/Space:} $O(n \cdot m)$
+\begin{lstlisting}[style=colorcpp]
+string lcs(string &a, string &b) {
+  int n = a.size(), m = b.size();
+  vector<vector<int>> dp(n + 1,
+    vector<int>(m + 1, 0));
+  for (int i = 1; i <= n; i++)
+    for (int j = 1; j <= m; j++)
+      if (a[i - 1] == b[j - 1])
+        dp[i][j] = dp[i-1][j-1] + 1;
+      else
+        dp[i][j] = max(dp[i - 1][j],
+                       dp[i][j - 1]);
+  string res = "";
+  int i = n, j = m;
+  while (i > 0 && j > 0) {
+    if (a[i - 1] == b[j - 1]) {
+      res += a[i - 1]; i--; j--;
+    } else if (dp[i-1][j] >= dp[i][j-1])
+      i--;
+    else j--;
+  }
+  reverse(res.begin(), res.end());
+  return res;
+}
+\end{lstlisting}
+
+\subsection{Bounded Knapsack (Pref DP)}
+Ways to form sum $x$; item $i$ has value
+$w_i$, count $c_i$. (Set $w_i=1$ for
+simple bounded sum). \textbf{Time:} $O(nx)$
+\begin{lstlisting}[style=colorcpp]
+ll boundedWays(int n, int x,
+    vector<int>& w, vector<int>& c) {
+  vector<ll> dp(x + 1, 0), pr(x + 1, 0);
+  dp[0] = 1;
+  for (int i = 0; i < n; i++) {
+    for (int k = 0; k <= x; k++)
+      pr[k] = (dp[k] + (k >= w[i] ?
+               pr[k - w[i]] : 0)) % mod;
+    for (int k = 0; k <= x; k++) {
+      int L = k - (c[i] + 1) * w[i];
+      ll sub = (L >= 0 ? pr[L] : 0);
+      dp[k] = (pr[k] - sub + mod) % mod;
+    }
+  }
+  return dp[x];
+}
+\end{lstlisting}
+
+\subsection{Bitmask, Submask \& SOS DP}
+\begin{lstlisting}[style=colorcpp]
+// 1. Assignment DP: O(n*2^n), Mem O(2^n)
+const ll INF = 1e18;
+vector<ll> dp(1 << n, -INF);
+dp[0] = 0;
+for (int m = 0; m < (1 << n); m++) {
+  if (dp[m] == -INF) continue;
+  int r = __builtin_popcount(m);
+  for (int c = 0; c < n; c++)
+    if (!(m & (1 << c))) {
+      int nm = m | (1 << c);
+      dp[nm] = max(dp[nm],
+                   dp[m] + v[r][c]);
+    }
+}
+// 2. Submasks of all masks: O(3^n)
+// Excludes s=0; handle s=0 after loop
+for (int m = 0; m < (1 << n); m++)
+  for (int s = m; s > 0; s = (s-1) & m)
+    { /* use s */ }
+
+// 3. SOS DP: O(n * 2^n)
+// F[m] = sum of A[s] over all submasks s <= m
+// (Flip to `if (!(m & (1<<i))) F[m] += F[m^(1<<i)]` for supersets)
+for (int i = 0; i < n; i++)
+  for (int m = 0; m < (1 << n); m++)
+    if (m & (1 << i))
+      F[m] += F[m ^ (1 << i)];
+\end{lstlisting}
+
+\subsection{Digit DP}
+\textbf{Time:} $O(\text{len} \cdot \text{state} \cdot 10)$
+\begin{lstlisting}[style=colorcpp]
+string S;
+// 20 digits, max digit sum 9*20 = 180
+ll dp[20][200][2]; // [pos][sum][started]
+ll call(int p, int sum, bool ti, bool st){
+  if (p == (int)S.size())
+    return sum == target; // 0 has sum 0
+  ll &res = dp[p][sum][st];
+  if (!ti && res != -1) return res;
+  ll ans = 0;
+  int lim = ti ? (S[p] - '0') : 9;
+  for (int d = 0; d <= lim; d++) {
+    bool n_ti = ti && (d == lim);
+    bool n_st = st || (d > 0);
+    int n_sum = n_st ? (sum + d) : 0;
+    ans += call(p+1, n_sum, n_ti, n_st);
+  }
+  if (!ti) res = ans;
+  return ans;
+}
+ll solve(ll x) {
+  if (x < 0) return 0;
+  S = to_string(x);
+  memset(dp, -1, sizeof(dp));
+  return call(0, 0, 1, 0);
+}
+// Usage: count in [L, R] = solve(R) - solve(L - 1)
+// Note: 'ti' = tight bound, 'st' = non-zero started (leading zeros)
+\end{lstlisting}
+
+\subsection{Divide \& Conquer DP}
+0-indexed: $dp_{cur}[i] = \min_{s-1 \le k \le i}
+\{dp_{pre}[k-1] + C(k, i)\}$ at layer $s$.\\
+Needs $opt[i] \le opt[i+1]$ (holds if $C$ satisfies QI:
+$C(a,c)+C(b,d) \le C(a,d)+C(b,c)$ for $a\le b\le c\le d$).
+\textbf{Time:} $O(KN\log N)$\\
+{\footnotesize\textit{Use: Split array into $K$ contiguous segments minimizing total cost.}}
+\begin{lstlisting}[style=colorcpp]
+vector<ll> dp_pre(n), dp_cur(n);
+void calc(int l, int r, int oL, int oR){
+  if (l > r) return;
+  int mid = (l + r) >> 1;
+  pair<ll, int> best = {INF, -1};
+  int lim = min(mid, oR);
+  for (int k = max(1, oL); k <= lim; k++)
+    best = min(best,
+      {dp_pre[k - 1] + C(k, mid), k});
+  dp_cur[mid] = best.first;
+  int opt = best.second;
+  calc(l, mid - 1, oL, opt);
+  calc(mid + 1, r, opt, oR);
+}
+// Layer s=1: dp_pre[i] = C(0, i)
+// For s=2..K: fill dp_cur with INF;
+//   calc(s-1, n-1, s-1, n-1);
+//   dp_pre = dp_cur;
+\end{lstlisting}
+
+\subsection{Knuth's Optimization}
+1-indexed: $dp[l][r] = \min_{l \le k < r}
+\{dp[l][k] + dp[k+1][r]\} + C(l, r)$.\\
+Needs $opt[l][r-1] \le opt[l][r] \le opt[l+1][r]$ (holds if QI + monotonicity $C(b,c) \le C(a,d)$).
+\textbf{Time:} $O(N^2)$\\
+{\footnotesize\textit{Use: Optimal BST, merging stones, cutting sticks ($O(N^3) \to O(N^2)$).}}
+\begin{lstlisting}[style=colorcpp]
+for (int len = 1; len <= n; len++) {
+  for (int l = 1; l+len-1 <= n; l++) {
+    int r = l + len - 1;
+    if (len == 1) {
+      dp[l][r] = 0; opt[l][r] = l;
+      continue;
+    }
+    dp[l][r] = INF;
+    int oL = max(l, opt[l][r - 1]);
+    int oR = min(r - 1, opt[l + 1][r]);
+    for (int k = oL; k <= oR; k++) {
+      ll v = dp[l][k]+dp[k+1][r]+C(l,r);
+      if (v < dp[l][r]) {
+        dp[l][r] = v; opt[l][r] = k;
+      }
+    }
+  }
+}
+\end{lstlisting}

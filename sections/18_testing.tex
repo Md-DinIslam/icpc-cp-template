@@ -1,0 +1,205 @@
+\section{Test \& Debug}
+\subsection[File name gen.cpp] {Generate Random}\label{sec:grand}
+\begin{lstlisting}[style=colorcpp, aboveskip=2pt]
+#define ll long long
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
+double getDouble(double a, double b) {
+  uniform_real_distribution<double> dis(a, b);
+  return dis(rng);
+}
+ll getRand(ll a, ll b) {
+  uniform_int_distribution<ll> dis(a, b);
+  return dis(rng);
+}
+int main(int argc, char* argv[]) {
+  if (argc > 1) srand(atoi(argv[1]));
+  int t = 1;
+  int n = getRand(1, 5);
+  // cout << t << n << '\n';
+  set<ll> used;
+  for (int i = 0; i < n; ++i) {
+    ll x;
+    do { x = getRand(1, n);
+    } while (used.count(x));
+    used.insert(x);
+    cout << x << " " << x << '\n';
+  }
+  return 0;
+}
+
+\end{lstlisting}
+
+\subsection[Requires getRand() function (Sec.~\ref{sec:grand})] {Tree generator}
+\begin{lstlisting}[style=colorcpp]
+int main(int argc, char* argv[]) {
+  if (argc > 1) srand(atoi(argv[1]));
+  int n = getRand(2, 10000);
+  // printf("%d\n", n);
+  cout << n << '\n';
+  vector<pair<int, int>> edges;
+  for (int i = 2; i <= n; ++i) {
+    edges.emplace_back(getRand(1, i - 1), i);
+  }
+  vector<int> perm(n + 1);
+  for (int i = 1; i <= n; ++i) {
+    perm[i] = i;
+  }
+  random_device rd;
+  mt19937 g(rd());
+  shuffle(perm.begin() + 1, perm.end(), g);
+  shuffle(edges.begin(), edges.end(), g);
+  for (auto edge : edges) {
+    int a = edge.first, b = edge.second;
+    // if (rand() % 2) {
+    //   // random order of two vertices
+    //   swap(a, b);
+    // }
+    cout << perm[a] << " " << perm[b] << '\n';
+  }
+}
+\end{lstlisting}
+
+\subsection[File name compare.sh] {Stress Testing Script}
+\begin{lstlisting}[style=colorbash]
+# Run: bash compare.sh (no chmod)
+# Or:chmod +x compare.sh && ./compare.sh
+for((i = 1; ; ++i));
+do
+  echo "Test: $i"
+  ./gen $i > input.txt
+  diff -w <(./g < input.txt) <(./e < input.txt) || break
+done
+\end{lstlisting}
+
+\subsection{Debug}
+\begin{lstlisting}[style=colorcpp]
+void __p(bool x) { cerr<<(x?"1":"0"); }
+void __p(char x) { cerr<<x; }
+void __p(int x) { cerr<<x; }
+void __p(long long x) { cerr<<x; }
+void __p(double x) { cerr<<x; }
+void __p(const string& x) { cerr<<'"'<<x<<'"'; }
+void __p(const char *x) { cerr<<'"'<<x<<'"'; }
+// forward declare before pair so pair<A, vector<B>> works
+template<class T> void __p(const T& x);
+template<class A,class B>
+void __p(const pair<A,B>& x){ cerr<<"("; __p(x.first); cerr<<","; __p(x.second); cerr<<")"; }
+template<class T>
+void __p(const T& x){
+  cerr<<"{"; bool f=0;
+  for(auto i:x){ if(f)cerr<<","; __p(i); f=1; }
+  cerr<<"}";
+}
+void __db(const char*){ cerr<<"\n"; }
+template<class T,class...R>
+void __db(const char* n, T v, R...r){
+  while(*n==' ')n++;
+  const char* c=strchr(n,',');
+  cerr<<string(n,c?c-n:strlen(n))<<" = "; __p(v); cerr<<" | ";
+  __db(c?c+1:"",r...);
+}
+#define dbg(...) cerr << "[" << __LINE__ << "] ",__db(#__VA_ARGS__,__VA_ARGS__)
+\end{lstlisting}
+
+\subsection[File name judge.cpp \& Use irun script(Sec.~\ref{sec:irun})] {Interactive Judge}
+\begin{lstlisting}[style=colorcpp]
+// fin: Read hidden data from input.txt
+// fout: Write query logs to output.txt
+// cout: Send data to sol cin(use endl)
+// cin: Read queries from sol cout
+ifstream fin("input.txt");
+ofstream fout("output.txt");
+void Din() {
+  string s; fin >> s;
+  int n = s.size(), q = 0;
+  cout << n << endl;
+  fout << n << " " << s << "\n";
+  char type;
+  while (cin >> type) {
+    if (type == '?') {
+      int L, R, one=0; cin>>L>>R;
+      for (int i=L; i<=R; ++i) one += (s[i-1]=='1');
+      fout << "Q" << ++q << ": ? " << L << " " << R << " -> " << one << "\n";
+      cout << one << endl;
+    } else if (type == '!') {
+      string out, exp = "NO";
+      cin >> out;
+      for (int i = 1; i < n; ++i) if (s[i - 1] == '0' && s[i] == '1') exp = "YES";
+      fout << "! " << out << " | Exp: " << exp << "\n" << (out == exp ? "AC" : "WA") << " (Q: " << q << ")\n\n";
+      return;
+    }
+  }
+}
+int main() {
+  ios_base::sync_with_stdio(0); cin.tie(0);
+  int t = 1; // fin >> t; cout << t << endl;
+  for (int i = 1; i <= t; ++i) {
+    fout << "Test: " << i << "\n";
+    Din();
+  }
+  return 0;
+}
+// Usage (uses 'irun' (sec: 1.2)):
+// Save as judge.cpp, hidden data -> input.txt
+// Run: ./irun sol (endl in sol.cpp)
+// Check output.txt for AC/WA verdict
+\end{lstlisting}
+
+\subsection{Python Basic syntax}
+\begin{lstlisting}[style=colorpython]
+import sys, os, math, heapq, bisect
+from collections import deque, defaultdict, Counter
+from decimal import Decimal, getcontext
+from functools import cmp_to_key
+input = lambda: sys.stdin.readline().rstrip()
+dbg = lambda *a: os.getenv("LOCAL") and print("DBG:", *a, file=sys.stderr)
+sys.setrecursionlimit(200000)
+sys.set_int_max_str_digits(1000000) # For >4300 digits
+getcontext().prec = 50 # Decimal("1.2") / Decimal("7")
+def solve():
+  n = int(input())
+  a, b = map(int, input().split())
+  v = list(map(int, input().split()))
+  # Math & BigInt
+  g, l = math.gcd(a, b), math.lcm(a, b)
+  sq = math.isqrt(n) # Exact floor(sqrt(n))
+  ncr, npr = math.comb(n, 2), math.perm(n, 2)
+  f = math.factorial(20)
+  mpow = pow(a, b, 10**9 + 7) # (a^b) % m
+  minv = pow(a, -1, 10**9 + 7) # Mod inv (if gcd=1)
+  b_str, val = bin(n)[2:], int("1011", 2)
+  # Lists & Sorting
+  mn, mx, tot = min(v), max(v), sum(v)
+  v.sort(key=lambda x: (abs(x), -x)) # |x| asc, x desc
+  v.sort(key=cmp_to_key(lambda x, y: -1 if x < y else 1))
+  grid = [[0] * 5 for _ in range(n)] # 2D: n x 5
+  v.pop(); v.pop(2); v.remove(a) # last, idx 2, val a
+  # Binary Search
+  lb = bisect.bisect_left(v, a) # 1st idx >= a
+  ub = bisect.bisect_right(v, a) # 1st idx > a
+  # Data Structures
+  freq = Counter(v) # Or defaultdict(int)
+  st = set(v); st.add(10); st.discard(5)
+  dq = deque(v); dq.append(1); dq.appendleft(0)
+  dq.pop(); dq.popleft()
+  pq = []; heapq.heappush(pq, 10) # Min-heap (-x Max)
+  top = heapq.heappop(pq)
+  # Output
+  dbg(n, v, freq) # Auto-disabled on Judge
+  print(*v) # Space-separated
+  print(f"{mn:.6f}")
+def main():
+  t = 1
+  t = int(input()) # Comment out for single testcase
+  for tc in range(1, t + 1):
+    # print(f"Case {tc}: ", end="")
+    solve()
+if __name__ == "__main__":
+  main()
+\end{lstlisting}
+
+
+
+
+
+

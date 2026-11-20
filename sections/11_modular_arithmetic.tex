@@ -1,0 +1,266 @@
+\section{Modular Arithmetic}
+
+\subsection{Modular Arithmetic}
+\noindent
+\begin{lstlisting}[style=colorcpp]
+const ll mod = 17; // set mod
+template<ll MOD>
+struct Mint {
+    ll a;
+    Mint(ll _a = 0) : a((_a % MOD + MOD) % MOD) {}
+    Mint binExp(ll b) const {
+        Mint ans = 1, z = a;
+        for (; b; b >>= 1, z *= z) 
+            if (b & 1) ans *= z;
+        return ans;
+    }
+    Mint inv() const { return binExp(MOD - 2); }
+    Mint operator-() const { return Mint(-a); }
+    Mint operator+(Mint o) const { return a + o.a; }
+    Mint operator-(Mint o) const { return a - o.a + MOD; }
+    Mint operator*(Mint o) const { return a * o.a; }
+    Mint operator/(Mint o) const { return a * o.inv().a; }
+    
+    Mint& operator+=(Mint o) { return *this = *this + o; }
+    Mint& operator-=(Mint o) { return *this = *this - o; }
+    Mint& operator*=(Mint o) { return *this = *this * o; }
+    Mint& operator/=(Mint o) { return *this = *this / o; }
+    
+    bool operator==(Mint o) const { return a == o.a; }
+    bool operator!=(Mint o) const { return a != o.a; }
+    
+    friend ostream& operator<<(ostream& os, Mint m) { 
+        return os << m.a; 
+    }
+    friend istream& operator>>(istream& is, Mint& m) { 
+        ll x; is >> x; m = Mint(x); return is; 
+    }
+};
+// usage:
+// using mint = Mint<mod>;
+// mint x=2, y=3, x.pow(y.a), x.inv()
+\end{lstlisting}
+
+
+\subsection{Matrix multiplication}
+Multiply matrices A (n x p) and B (p x m) and return C = A*B (n x m).
+\begin{flushleft}
+\[
+\textbf{Recurrence Example 1:}
+\]
+\[
+f(n) = a f(n-1) + b f(n-2) + f(n-3) + C
+\]
+
+\textbf{Vector form:}
+\[
+F(n) =
+\begin{bmatrix}
+f(n) \\
+f(n-1) \\
+f(n-2) \\
+1
+\end{bmatrix},
+\quad
+M =
+\begin{bmatrix}
+a & b & 1 & 1 \\
+1 & 0 & 0 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 0 & 0 & 1
+\end{bmatrix}
+\]
+\textbf{Matrix relation:}
+\[
+F(n) = M^{\,n-2} \cdot F(2),
+\quad
+F(2) =
+\begin{bmatrix}
+f(2) \\
+f(1) \\
+f(0) \\
+C
+\end{bmatrix}
+\]
+\end{flushleft}
+
+\begin{flushleft}
+\[
+\textbf{Recurrence Example 2:}
+\]
+\[
+a_i = (c_1 a_{i-1} + c_2 a_{i-2} + \dots + c_n a_{i-n}) + p + i q + i^2 r.
+\]
+
+\textbf{Step 1: Express } $i$ \textbf{and } $i^2$ \textbf{in terms of } $(i-1)$:
+\begin{align*}
+\mathbf{i} &= (i-1) + 1 \\
+\mathbf{i^2} &= ((i-1) + 1)^2 \\
+              &= (i-1)^2 + 2(i-1) + 1
+\end{align*}
+
+\textbf{Step 2: Non-homogeneous part: }
+\begin{align*}
+\mathbf{Y_i} &= p + i q + i^2 r. \\ 
+&= p + q ((i-1) + 1)\\
+& \quad + r ((i-1)^2 + 2(i-1) + 1). \\
+&= p + q(i-1) + q \\
+& \quad + r (i-1)^2 + 2r (i-1) + r \\
+&= (p + r + q) + (q + 2r)(i-1) + r (i-1)^2
+\end{align*}
+
+\textbf{Step 3: Full recurrence:}
+\begin{align*}
+a_i &= c_1 a_{i-1} + c_2 a_{i-2} + \dots + c_n a_{i-n} \\
+&\quad + (p + q + r) \\
+&\quad + (q + 2r)(i-1) \\
+&\quad + r (i-1)^2
+\end{align*}
+
+\textbf{Step 4: Vector form: }
+\[
+F(i) =
+\begin{bmatrix}
+a_i \\
+a_{i-1} \\
+\vdots \\
+a_{i-n+1} \\
+1 \\
+i \\
+i^2
+\end{bmatrix}
+\]
+\[
+\mathbf{U} = p + q + r, \quad \mathbf{V} = q + 2r
+\]
+
+\textbf{Step 5: Augmented matrix: }
+\[
+M =
+\begin{bmatrix}
+c_1 & c_2 & \dots & c_n & \mathbf{U} & \mathbf{V} & r \\
+1 & 0 & \dots & 0 & 0 & 0 & 0 \\
+0 & 1 & \dots & 0 & 0 & 0 & 0 \\
+\vdots & \vdots & \ddots & \vdots & \vdots & \vdots & \vdots \\
+0 & 0 & \dots & 1 & 0 & 0 & 0 \\
+0 & 0 & \dots & 0 & 1 & 1 & 0 \\
+0 & 0 & \dots & 0 & 1 & 2 & 1
+\end{bmatrix}
+\]
+\textbf{Step 6: Matrix Relation: }
+\[
+F(i) = M^{\,i-n} \cdot F(n), \quad
+F(n) =
+\begin{bmatrix}
+a_n \\
+a_{n-1} \\
+\vdots \\
+a_1 \\
+1 \\
+n \\
+n^2
+\end{bmatrix}
+\]
+\end{flushleft}
+
+
+\begin{lstlisting}[style=colorcpp]
+#define vvl vector<vector<ll>>
+const int mod = 1e9 + 7;
+const ll inf = 1e18;
+vvl matExp(const vvl &a, const vvl &b) {
+    int n = a.size();
+    int m = a[0].size();
+    int k = b[0].size();
+    vvl ans(n, vector<ll>(m, 0));
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < m; ++j) {
+            for (int via = 0; via < k; ++via) {
+                ans[i][j] += (a[i][via] * b[via][j]);
+                ans[i][j] %= mod;
+            }
+        }
+    }
+    return ans;
+}
+
+struct Matrix {
+    vvl mat;
+} t[35];
+
+void Din() {
+    int n, m, q; cin >> n >> m >> q;
+    vvl g(n, vector<ll> (n, 0));
+    for (int i = 0; i < m; ++i) {
+        int x, y; cin >> x >> y;
+        x -= 1, y -= 1; g[x][y] = 1;
+    }
+    t[0].mat = g;
+    for (int i = 1; i < 32; ++i) {
+        t[i].mat = matExp(t[i - 1].mat, t[i - 1].mat);
+    }
+    while (q--) {
+        int s, e, k;
+        cin >> s >> e >> k;
+        s -= 1, e -= 1;
+        vvl ans(1, vector<ll> (n, 0));
+        ans[0][s] = 1;
+        for (int i = 0; i < 31; ++i) {
+            if ((k >> i) & 1) {
+                ans = matExp(ans, t[i].mat);
+            }
+        }
+        cout << ans[0][e] << '\n';
+    }
+}
+
+\end{lstlisting}
+
+$(AdjMatrix)^n$ finds count of path that has exactly n edges.
+\paragraph{Notes:}
+\begin{itemize}
+  \item Time complexity: \(O(n\cdot p\cdot m)\).
+\end{itemize}
+
+
+\subsection{GCD and LCM}
+
+\begin{itemize}
+    \item gcd(a, b) = \textit{gcd(a-b, b).}
+    \item \( \gcd(a, b) = \texttt{\_\_gcd}(a, b) \)  
+    \textit{\textbf{Use:} Reduces fractions, checks coprimality, essential in number theory.}
+    \item \( \text{lcm}(a, b) = \frac{a \cdot b}{\gcd(a, b)} \)  
+    \textit{\textbf{Use:} Finds the smallest common multiple, useful in periodic pattern problems.}
+\end{itemize}
+
+\subsection{Euler's Totient}
+\vspace{-1.5em}
+
+\begin{align*}
+& \text{If } \gcd(x, m) = 1, \quad x^{\phi(m)} \equiv 1 \pmod{m} \\
+& \text{If } \gcd(x, m) = 1, \quad x^n \equiv x^{n \bmod \phi(m)} \pmod{m}
+\end{align*}
+
+
+\subsection{Cayley's Formula}
+
+Cayley's formula states that the number of labeled trees with $n$ vertices is:
+\[
+n^{n-2}
+\]
+
+\noindent
+A \textbf{labeled tree} is an undirected tree where each vertex is uniquely labeled from $1$ to $n$.
+
+\begin{itemize}
+  \item For $n = 3$, total trees = $3^{3-2} = 3$
+  \item For $n = 4$, total trees = $4^{4-2} = 16$
+\end{itemize}
+
+
+
+
+
+
+
+

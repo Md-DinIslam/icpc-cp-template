@@ -1,0 +1,572 @@
+\section{Graph}
+
+\subsection{Direction Arrays}
+\begin{lstlisting}[style=colorcpp]
+// R D L U.....
+int dx[] = {0, 1, 0, -1};
+int dy[] = {1, 0, -1, 0};
+int di[] = {1, 1, 1,-1,-1,-1, 0, 0};
+int dj[] = {1,-1, 0, 1,-1, 0, 1,-1};
+int kx[] = {1, 2, 1, 2,-1,-2,-1,-2};
+int ky[] = {2, 1,-2,-1, 2, 1,-2,-1};
+\end{lstlisting}
+
+\subsection{Dijkstra's}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O((n + m) log n)
+ * Computes the shortest distance from a single source node to all others.
+ * Requires non-negative edge weights.
+ */
+void dijkstra(int src) {
+  vector<ll> dist(n + 1, 1e9);
+  dist[src] = 0;
+  // Min-heap: (distance, node)
+  priority_queue<pair<ll, ll>, vector<pair<ll, ll>>, greater<pair<ll, ll>>> pq;
+  pq.push({0, src});
+  while (!pq.empty()) {
+    auto [dis, u]=pq.top(); pq.pop();
+    if (dis != dist[u]) continue;
+    for (auto [v, w] : G[u]) {
+      if (dist[v] > dist[u] + w) {
+        dist[v] = dist[u] + w;
+        pq.push({dist[v], v});
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+
+\subsection{Floyd-Warshall}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(n^3)
+ * It computes the shortest distance between every pair of nodes.
+ * Works for positive and negative edge weights.
+ * Does not work correctly if the graph contains a negative weight cycle.
+ */
+int n, m;
+vector<vector<long long>> dist(n + 1, vector<long long>(n + 1, LLONG_MAX));
+for (int via = 1; via <= n; via++) {
+  for (int i = 1; i <= n; i++) {
+    for (int j = 1; j <= n; j++) {
+      if (dist[i][via] != LLONG_MAX && dist[via][j] != LLONG_MAX) {
+        dist[i][j] = min(dist[i][j], dist[i][via] + dist[via][j]);
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+
+\subsection{Bellman-Ford}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(n * m)
+ * Detects the shortest or longest path from a source node.
+ * Can detect the presence of a positive or negative cycle.
+ * This version returns -1 if there's a positive cycle on the way to the destination.
+ */
+int n, m, src;
+vector<vector<pair<ll, ll>>> graph;
+vector<ll> dist(n + 1, LLONG_MIN);
+dist[src] = 0;
+// Relax edges n times to detect positive cycle
+for (int cnt = 1; cnt <= n; cnt++) {
+  for (int u = 1; u <= n; u++) {
+    for (auto [w, v] : graph[u]) {
+      if (dist[u] != LLONG_MIN && dist[v] < dist[u] + w) {
+        if (cnt == n) {
+          // Positive cycle detected
+          return {-1};
+        }
+        dist[v] = dist[u] + w;
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+\subsection{DSU + RollbackDSU}\label{sec:dsu}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(log n)
+ * Average: Amortized O(alpha(n)), per operation (almost constant <= 4)
+ * Supports rollback to prev. states
+*/
+struct RollbackDSU {
+  vector<int> p; 
+  vector<pair<int, int>> st;
+  // negative for parent itself with size 1..
+  RollbackDSU(int n) : p(n+1, -1) {}
+  bool sameSet(int a, int b) {
+    return Find(a) == Find(b);
+  }
+  int Find(int x) { 
+    return p[x]<0?x : p[x]=Find(p[x]);
+    // return p[x] < 0 ? x : Find(p[x]); // Rollback
+  }
+  bool Union(int a, int b) {
+    a = Find(a), b = Find(b);
+    if (a == b) return false;
+    if (p[a] > p[b]) swap(a, b);
+    st.push_back({a, p[a]}); // for rollback
+    st.push_back({b, p[b]}); // for rollback
+    p[a] += p[b]; p[b] = a;
+    return true;
+  }
+  int getSize(int x) { 
+    return -p[Find(x)]; 
+  }
+  // Use only for rollback
+  int time() { return st.size(); }
+  void rollback(int t) {
+    for (int i = time(); i-- > t;)
+      p[st[i].first] = st[i].second;
+    st.resize(t);
+  }
+};
+\end{lstlisting}
+
+\subsection[Requires Disjoint Set Union (Sec.~\ref{sec:dsu})] {Kruskal's for MST}
+\begin{lstlisting}[style=colorcpp]
+void Din() {
+  int n, m;
+  cin >> n >> m;
+  DSU t(m);
+  vector<arr<int, 3>> v(m+1);
+  for (int i = 1; i <= m; ++i) {
+    cin >> v[i][1] >> v[i][2] >> v[i][0];
+  }
+  sort(all(v)); ll sum = 0;
+  for (int i = 1; i <= m; ++i) {
+    int x = v[i][1], y = v[i][2];
+    if (t.Find(x) != t.Find(y)) {
+      sum += v[i][0]; cnt += 1;
+      t.Union(x, y);
+    }
+  }
+  cout << sum << '\n';
+}
+\end{lstlisting}
+
+\subsection{SCC (Kosaraju's Algo)}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time Complexity: O(n + m)
+ * Finds SCCs in a directed graph.
+ * First DFS on original graph to get finish order.
+ * Second DFS on reversed graph to identify components.
+ */
+vector<int> g[mxN], g2[mxN], component[mxN], scc[mxN], root(mxN), ord;
+bool vis[mxN];
+void dfs(int curr) {
+  vis[curr] = 1;
+  for (auto &x : g[curr]) {
+    if (!vis[x]) dfs(x);
+  }
+  ord.pb(curr);
+}
+void dfs2(int curr, int comp) {
+  vis[curr] = 1; root[curr] = comp;
+  component[comp].pb(curr);
+  for (auto &x : g2[curr]) {
+    if (!vis[x]) dfs2(x, comp);
+  }
+}
+void solve() {
+  int n, m; cin >> n >> m;
+  for (int i = 0; i < m; ++i) {
+    int x, y; cin >> x >> y;
+    g[x].pb(y); // Main
+    g2[y].pb(x); // Reverse
+  }
+  for (int i = 1; i <= n; ++i) {
+    if (!vis[i]) dfs(i);
+  }
+  reverse(begin(ord), end(ord));
+  memset(vis, 0, sizeof(vis));
+  int comp = 1;
+  for (auto &x : ord) {
+    if (!vis[x]) dfs2(x, comp++);
+  }
+  for (int i = 1; i < n; ++i) {
+    for (auto &x : g[i]) {
+      if (root[x] != root[i]) {
+        scc[root[i]].pb(root[x]);
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+\subsection{HopCroft Matching}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Finds maximum number of disjoint pairs between two sets.
+ * a[u] = matched right node of u
+ * b[v] = matched left node of v
+*/
+vector<vector<int>> g;
+vector<ll> a, b, d;
+int n, m;
+const ll inf = 1e18;
+void reset() {
+  g.assign(n+1,{}); a.assign(n+1, 0);
+  b.assign(n+1,0); d.assign(n+1, 0);
+}
+bool bfs() {
+  queue<int> q;
+  for (int i = 1; i <= n; ++i) {
+    if (!a[i]) {d[i]=0; q.push(i);}
+    else { d[i] = inf; }
+  }
+  bool ok = 0;
+  while (!q.empty()) {
+    int node = q.front(); q.pop();
+    for (auto &child : g[node]) {
+      int v = b[child];
+      if (v == 0) ok = 1;
+      else if (d[v] == inf) {
+        d[v] = d[node] + 1;
+        q.push(v);
+      }
+    }
+  }
+  return ok;
+}
+bool dfs(int node) {
+  for (auto &child : g[node]) {
+    int v = b[child];
+    if (v == 0 || (d[v] == d[node] + 1 && dfs(v))) {
+      a[node] = child;
+      b[child] = node;
+      return 1;
+    }
+  }
+  return d[node] = inf, 0;
+}
+int HopCroft() {
+  int ans = 0;
+  while (bfs()) {
+    for (int i = 1; i <= n; ++i) {
+      if (!a[i] && dfs(i)) {
+        ans += 1;
+      }
+    }
+  }
+  return ans;
+}
+int cnt = HopCroft();
+\end{lstlisting}
+
+\subsection{Max Flow}
+\begin{lstlisting}[style=colorcpp]
+vector<vector<int>> wg, g; // wg: n*n
+int bfs(int s, int t, vector<int>& p) {
+  fill(p.begin(), p.end(), -1);
+  p[s] = -2;
+  queue<pair<int, int>> q; 
+  q.push({s, INF});
+  while (!q.empty()) {
+    auto [u, f] = q.front(); q.pop();
+    for (int v : g[u])
+      if (p[v] == -1 && wg[u][v]) {
+        p[v] = u;
+        int nf = min(f, wg[u][v]);
+        if (v == t) return nf;
+        q.push({v, nf});
+      }
+  }
+  return 0;
+}
+int maxflow(int s, int t) {
+  int flow = 0, nf;
+  vector<int> p(n + 2);
+  while (nf = bfs(s, t, p)) {
+    flow += nf;
+    for (int u = t; u != s; u = p[u])
+      wg[p[u]][u] -= nf, wg[u][p[u]] += nf;
+  }
+  return flow;
+}
+\end{lstlisting}
+
+\subsection{Re-rooting Tree DP}
+\begin{lstlisting}[style=colorcpp]
+// Ex: Sum of dist to all nodes
+// 1. Get subtree info (root = 1)
+void dfs1(int u, int p) {
+  sz[u] = 1, dp[u] = 0;
+  for (int v : adj[u]) if (v != p) {
+    dfs1(v, u);
+    sz[u]+=sz[v]; dp[u]+=dp[v]+sz[v];
+  }
+}
+// 2. Move root u -> v & backtrack
+void dfs2(int u, int p) {
+  ans[u] = dp[u]; // ans for root u
+  for (int v : adj[u]) if (v != p) {
+    // a. Save current states
+    ll du = dp[u], dv = dp[v];
+    ll su = sz[u], sv = sz[v];
+    // b. Detach v's subtree from u
+    dp[u]-=dp[v]+sz[v]; sz[u]-=sz[v];
+    // c. Attach u's part under v
+    dp[v]+=dp[u]+sz[u]; sz[v]+=sz[u];
+    // d. Recurse with v as new root
+    dfs2(v, u);
+    // e. Rollback for next child
+    dp[u] = du; dp[v] = dv;
+    sz[u] = su; sz[v] = sv;
+  }
+}
+\end{lstlisting}
+
+\subsection{Binary Lifting for LCA}
+\begin{lstlisting}[style=colorcpp]
+struct LCA {
+  int N, logN;
+  vector<vector<int>> g, parents;
+  vector<int> depth;
+  LCA(int n, vector<vector<int>> &v) {
+    N = n;
+    logN = 32 - __builtin_clz(n);
+    parents.assign(n + 1, vector<int> (logN, 0));
+    g.assign(n + 1, {});
+    depth.assign(n + 1, 0);
+    dfs(1, 0);
+  }
+  void dfs(int node, int par) {
+    depth[node] = depth[par] + 1;
+    parents[node][0] = par;
+    for (int i = 1; i < logN; ++i) {
+      parents[node][i] = parents[parents[node][i - 1]][i - 1];
+    }
+    for (auto &child : g[node]) {
+      if (child != par) {
+        dfs(child, node);
+      }
+    }
+  }
+  int getKthPar(int node, int k) {
+    for (int i = logN; i >= 0; i--) {
+      if ((k >> i) & 1) {
+        node = parents[node][i];
+      }
+    }
+    return node;
+  }
+  int lca(int a, int b) {
+    if (depth[a]<depth[b])swap(a, b);
+    int diff = depth[a] - depth[b];
+    for (int i = 0; i < logN; ++i) {
+      if ((diff >> i) & 1) {
+        a = parents[a][i];
+      }
+    }
+    if (a == b) return a;
+    for (int i = logN - 1; ~i; --i) {
+      if (parents[a][i] != parents[b][i]) {
+        a = parents[a][i];
+        b = parents[b][i];
+      }
+    }
+    return parents[a][0];
+  }
+};
+\end{lstlisting}
+
+
+\subsection[Requires Iterative SegTree (Sec.~\ref{sec:iseg})] {HLD (Edge Weight)} 
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Heavy-Light Decomposition (Edge Weights)
+ * Time: Build O(N), Path Query O(log^2 N), Update O(log N)
+ * - Maps each edge weight to its deeper endpoint in the tree.
+ * - Path query excludes LCA (start[a] + 1) because the edge above LCA is not on path.
+ */
+struct HeavyLight {
+  vector<vector<int>> g;
+  vector<int> u, v, depth, parents, heavy, root, start, weigth;
+  int timer;
+  HeavyLight(int n, vector<vector<int>> &graph, vector<int> &_u, vector<int> &_v, vector<int> &cost, segTree &t) {
+    g = graph;
+    u = _u; v = _v;
+    weigth.resize(n + 1, 0); depth.resize(n + 1, 0);
+    parents.resize(n + 1, 0); heavy.resize(n + 1, 0);
+    root.resize(n + 1, 0); start.resize(n + 1, 0);
+    timer = 0;
+
+    dfs(1, 0);
+    decompose(1, 0, 1);
+
+    for (int i = 1; i < n; ++i) {
+      int x = u[i];
+      int y = v[i];
+      if (parents[x] == y)
+        weigth[x] = cost[i];
+      else
+        weigth[y] = cost[i];
+    }
+    for (int i = 1; i <= n; ++i) {
+      t.upd(start[i], weigth[i], n);
+    }
+  }
+  int dfs(int node, int par) {
+    int subTree=1, maxChildSize=0;
+    depth[node] = depth[par] + 1;
+    parents[node] = par;
+    for (auto &child : g[node]) {
+      if (child != par) {
+        int childSize = dfs(child, node);
+        subTree += childSize;
+        if (childSize > maxChildSize) {
+          maxChildSize=childSize;
+          heavy[node]=child;
+        }
+      }
+    }
+    return subTree;
+  }
+  void decompose(int node, int par, int top) {
+    root[node] = top;
+    start[node] = timer++;
+    if (heavy[node])
+      decompose(heavy[node], node, top);
+    for (auto &child : g[node]) {
+      if (child != par && child != heavy[node]) {
+        decompose(child, node, child);
+      }
+    }
+  }
+  int getMax(int a, int b, int n, segTree &t) {
+    int ans = 0;
+    while (root[a] ^ root[b]) {
+      if (depth[root[a]] < depth[root[b]])
+        swap(a, b);
+      ans = max(ans, t.qry(start[root[a]], start[a], n));
+      a = parents[root[a]];
+    }
+    if (depth[a] > depth[b]) swap(a, b);
+    if (a != b) {
+      // start[a]+1 = (exclude LCA for Edge Weight)...
+      ans = max(ans, t.qry(start[a] + 1, start[b], n));
+    }
+    return ans;
+  }
+  void upd(int indx, int val, int n, segTree &t) {
+    int x = u[indx];
+    int y = v[indx];
+    if (parents[x] == y)
+      indx = start[x];
+    else
+      indx = start[y];
+    t.upd(indx, val, n);
+  }
+};
+void Solve() {
+  int n; cin >> n;
+  vector<int> u(n + 1), v(n + 1), cost(n + 1);
+  vector<vector<int>> g(n + 1);
+  for (int i = 1; i < n; ++i) {
+    cin >> u[i] >> v[i] >> cost[i];
+    int x = u[i]; int y = v[i];
+    g[x].push_back({y});
+    g[y].push_back({x});
+  }
+  segTree t(n);
+  HeavyLight hld(n, g, u, v, cost, t);
+  hld.getMax(L, R, n, t);
+  hld.upd(indx, val, n, t);
+}
+\end{lstlisting}
+
+\subsection{Centroid Decomposition}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Centroid Decomposition (Dynamic Nearest Marked/Red Node)
+ * Time: Build O(N log N), Update O(log N), Query O(log N)
+ * Tree height is bounded by O(log N).
+ * Problem: Mark nodes RED, query min distance from any node to nearest RED node.
+ */
+vector<vector<int>> g;
+vector<int> subtree, distRED;
+vector<bool> vis;
+vector<vector<arr<int, 2>>> ancestors;
+void reset(int n) {
+  g.assign(n + 1, {});
+  subtree.assign(n + 1, 0);
+  distRED.assign(n + 1, 2e9); // fill with inf
+  vis.assign(n + 1, 0);
+  ancestors.assign(n + 1, {});
+}
+void dfs(int node, int par) {
+  subtree[node] = 1;
+  for (auto &child : g[node]) {
+    if (child != par && !vis[child]) {
+      dfs(child, node);
+      subtree[node] += subtree[child];
+    }
+  }
+}
+int getCentroid(int node, int par, int new_subtree) {
+  int centroid = node;
+  for (auto &child : g[node]) {
+    if (child != par && !vis[child] && (subtree[child] * 2 > new_subtree)) {
+      return getCentroid(child, node, new_subtree);
+    }
+  }
+  return centroid;
+}
+void getDist(int node, int par, int centroid, int curr_dist) {
+  ancestors[node].push_back({centroid, curr_dist});
+  for (auto &child : g[node]) {
+    if (child != par && !vis[child]) {
+      getDist(child, node, centroid, curr_dist + 1);
+    }
+  }
+}
+void buildCentroid(int node, int par) {
+  dfs(node, 0);
+  int centroid = getCentroid(node, par, subtree[node]);
+  vis[centroid] = 1;
+  for (auto &child : g[centroid]) {
+    if (!vis[child]) {
+      getDist(child, centroid, centroid, 1);
+    }
+  }
+  for (auto &child : g[centroid]) {
+    if (!vis[child]) {
+      buildCentroid(child, centroid);
+    }
+  }
+}
+void upd(int node) {
+  distRED[node] = 0;
+  for (auto &[child, child_dist] : ancestors[node]) {
+    distRED[child] = min(distRED[child], child_dist);
+  }
+}
+int qry(int node) {
+  int ans = distRED[node];
+  for (auto &[child, curr_dist] : ancestors[node]) {
+    ans = min(ans, distRED[child] + curr_dist);
+  }
+  return ans;
+}
+// Usage
+reset(n);
+buildCentroid(1, 0);
+upd(1);   qry(node);
+\end{lstlisting}
+
+
+
+
+
+
+
+
+

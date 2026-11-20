@@ -1,0 +1,186 @@
+\section{Combinatorics}
+
+\subsection{Permutations}
+\vspace{-0.6em}
+\begin{align*}
+\text{All } n \text{ items:} &\quad P(n) = n! \\
+\text{No repetition:} &\quad P(n, r) = \frac{n!}{(n - r)!} \\
+\text{With repetition:} &\quad P(n, r) = n^r
+\end{align*}
+\textbf{Multiset Permutations:} $n$ items with $p_i$ identical of type $i$:
+\[
+\frac{n!}{p_1! \cdot p_2! \cdots p_k!}
+\]
+\textbf{Circular Permutations:} Around a circle of $n$ items:
+\begin{itemize}[leftmargin=*, nosep]
+  \item Directed ($\text{cw} \neq \text{ccw}$): $(n - 1)!$
+  \item Undirected (beads/necklace): $\dfrac{(n - 1)!}{2}$
+\end{itemize}
+\textbf{Fixed Slot Symmetry:} If $m$ of $n$ items can fill a slot:
+\[
+P(n, r) \cdot \frac{m}{n} = m \cdot P(n - 1, r - 1)
+\]
+
+\subsection{Combinations \& Binomials}
+\vspace{-0.6em}
+\begin{align*}
+\text{No repetition:} &\quad \binom{n}{r} = \frac{n!}{r!(n - r)!} \\
+\text{With repetition:} &\quad \binom{n + r - 1}{r}
+\end{align*}
+\textbf{Divisibility:} Product of any $r$ consecutive integers is divisible by $r!$:
+\[
+\frac{\prod_{i=0}^{r-1}(n-i)}{r!} = \binom{n}{r} \in \mathbb{Z}
+\]
+
+\noindent\textbf{Key Binomial Identities:}
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{Symmetry:} $\displaystyle \binom{n}{r} = \binom{n}{n - r}$
+  \item \textbf{Pascal:} $\displaystyle \binom{n}{r} = \binom{n - 1}{r} + \binom{n - 1}{r - 1}$
+  \item \textbf{Row Sum:} $\displaystyle \sum_{k=0}^{n} \binom{n}{k} = 2^n$
+  \item \textbf{Parity Sums:} $\displaystyle \sum_{k \text{ even}} \binom{n}{k} = \sum_{k \text{ odd}} \binom{n}{k} = 2^{n-1}$
+  \item \textbf{Hockey-Stick:} $\displaystyle \sum_{i=r}^{n} \binom{i}{r} = \binom{n + 1}{r + 1}$
+  \item \textbf{Vandermonde:} \\ 
+  $\displaystyle \sum_{k=0}^{r} \binom{m}{k}\binom{n}{r - k} = \binom{m + n}{r}$
+  \item \textbf{Absorption:} $\displaystyle r \binom{n}{r} = n \binom{n - 1}{r - 1}$
+\end{itemize}
+
+\subsection{Stars and Bars}
+Solutions to $x_1 + x_2 + \cdots + x_k = n$:
+\begin{itemize}[leftmargin=*, nosep]
+  \item Non-negative ($x_i \ge 0$): $\displaystyle \binom{n + k - 1}{k - 1}$
+  \item Strictly positive ($x_i \ge 1$): $\displaystyle \binom{n - 1}{k - 1}$
+  \item Lower bounds ($x_i \ge c_i$): $n' = n - \sum c_i \implies \displaystyle \binom{n' + k - 1}{k - 1}$
+  \item Upper bounds ($x_i \le u_i$): Use PIE.
+\end{itemize}
+
+\subsection{Derangements}
+\vspace{-0.6em}
+\begin{align*}
+!n &= \left\lfloor \frac{n!}{e} + 0.5 \right\rfloor = n! \sum_{i=0}^n \frac{(-1)^i}{i!} \\
+&= (n - 1)(!(n - 1) + !(n - 2)) \\
+&= n \cdot !(n - 1) + (-1)^n
+\end{align*}
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{$\le k$ misplaced:} $\displaystyle \sum_{r=0}^{k} \binom{n}{r} \cdot !r$
+  \item \textbf{Exact $k$ fixed points:} $\displaystyle \binom{n}{k} \cdot !(n - k)$
+\end{itemize}
+
+\subsection{Points \& Geometry}
+For $n$ points in general position (no 3 collinear):
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{Lines:} $\displaystyle \binom{n}{2} = \frac{n(n - 1)}{2}, \quad$ \textbf{Triangles:} $\displaystyle \binom{n}{3}$
+  \item \textbf{Convex $n$-gon diagonals:} $\displaystyle \binom{n}{2} - n = \frac{n(n - 3)}{2}$
+  \item \textbf{Diagonal intersections:} $\displaystyle \binom{n}{4}$ (no 3 concurrent)
+  \item \textbf{Regions formed:} $\displaystyle \binom{n}{4} + \binom{n}{2} + 1$
+  \item \textbf{Rectangles in $R \times C$ grid lines:} $\displaystyle \binom{R}{2} \binom{C}{2}$
+\end{itemize}
+
+\subsection{Subarrays \& Subsequences}
+\textbf{Subarrays:} Total $= \displaystyle \binom{n + 1}{2} = \frac{n(n + 1)}{2}$.
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{AND Sum over Subarrays:}
+  Run lengths of 1s are $L_i$:
+  \[ \text{Ans} = \sum_{b} 2^b \sum_i \binom{L_i + 1}{2} \]
+  \item \textbf{OR Sum over Subarrays:}
+  Run lengths of 0s are $L_i$:
+  \[ \text{Ans} = \sum_{b} 2^b \left[ \binom{n + 1}{2} - \sum_i \binom{L_i + 1}{2} \right] \]
+\end{itemize}
+\textbf{Subsequences:} Total non-empty $= 2^n - 1$.
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{AND Sum over Subsequences:} ($cnt_b = \#$ items with bit $b$ set):
+  \[ \text{Ans} = \sum_{b} 2^b (2^{cnt_b} - 1) \]
+  \item \textbf{OR Sum over Subsequences:}
+  \[ \text{Ans} = \sum_{b} 2^b (2^n - 2^{n - cnt_b}) \]
+\end{itemize}
+
+\subsection{Tree Path Cost}
+All-pairs path sum: cutting edge $e = (u, v)$ with weight $w_e$ splits tree into sizes $sz$ and $n - sz$:
+\[
+\text{Total} = \sum_{e=(u,v)} w_e \cdot sz \cdot (n - sz)
+\]
+
+\subsection{Catalan Numbers}
+\textbf{Closed Form:} Length $2n$ balanced brackets:
+\[
+C_n = \frac{1}{n+1} \binom{2n}{n} = \binom{2n}{n} - \binom{2n}{n-1}
+\]
+\textbf{Recurrences:}
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{Convolution:} $\displaystyle C_0 = 1, \quad C_n = \sum_{k=0}^{n-1} C_k C_{n-1-k}$
+  \item \textbf{Linear $O(n)$:} $\displaystyle C_n = \frac{4n-2}{n+1} C_{n-1}$
+\end{itemize}
+\textbf{Variants:}
+\begin{itemize}[leftmargin=*, nosep]
+  \item \textbf{With $k$ bracket types:} $\text{Count} = C_n \cdot k^n$
+  \item \textbf{Prefix condition:} First $k$ open brackets:
+  \[ C_{n,k} = \frac{k+1}{n+k+1} \binom{2n+k}{n} \]
+  \item \textbf{Models:} Full binary trees ($n+1$ leaves), $(n+2)$-gon triangulations, monotonic paths $(0,0)\to(n,n)$ below diagonal, non-crossing chords on $2n$ points.
+\end{itemize}
+
+\subsection{Stirling Numbers}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \fitem{First Kind: $s(n, k)$ (Permutations with $k$ disjoint cycles):}
+  \begin{align*}
+    &s(n,k) = (n - 1)s(n-1,k) + s(n-1,k-1) \\
+    &s(0,0) = 1, \quad s(n,0) = s(0,n) = 0 \ (n > 0) \\
+    &\sum_{k=0}^n s(n,k) = n!, \quad x^{\overline{n}} = \sum_{k=0}^n s(n,k) x^k
+  \end{align*}
+  {\footnotesize\textit{Ex: $s(3,2) = 3 \implies (1)(23), (2)(13), (3)(12)$.}}
+
+  \fitem{Second Kind: $S(n, k)$ (Partition $n$ into $k$ non-empty subsets):}
+  \begin{align*}
+    &S(n,k) = k \cdot S(n-1,k) + S(n-1,k-1) \\
+    &S(0,0) = 1, \quad S(n,0) = S(0,n) = 0 \ (n > 0) \\
+    &S(n,k) = \tfrac{1}{k!} \sum_{j=0}^{k} (-1)^{k-j} \binom{k}{j} j^n \\
+    &\text{Surjections to $k$ boxes} = k!\, S(n,k) \\
+    &S(n,1)=1, \quad S(n,2)=2^{n-1}-1 \\
+    &S(n, n-1)=\tbinom{n}{2}, \quad B_n = \sum_{k=0}^{n} S(n,k)
+  \end{align*}
+
+  \fitem{$r$-associated: $S_r(n, k)$ (Subset size $\ge r$):}
+  \begin{align*}
+    &S_r(n+1, k) = k \cdot S_r(n, k) \\
+    &\qquad\quad + \tbinom{n}{r-1} S_r(n-r+1, k-1) \\
+    &r=2: \ S_2(n+1, k) = k S_2(n,k) \\
+    &\qquad\quad + n S_2(n-1, k-1)
+  \end{align*}
+
+  \fitem{Reduced: $S_d(n, k)$ (Elements differ $\ge d$):}
+  \begin{align*}
+    &S_d(n,k) = S(n - d + 1, k - d + 1) \\
+    &\quad (n \ge k \ge d)
+  \end{align*}
+\end{itemize}
+
+\subsection{Pigeonhole Principle}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \fitem{General:} Putting $n$ items in $m$ boxes means at least one box gets $\lceil n/m \rceil = (n+m-1)/m$ items.
+  \fitem{Divisible Subarray:} Any array of size $n$ ALWAYS has a subarray whose sum is divisible by $n$ (since $n+1$ prefix sums mod $n$ must repeat).
+  \fitem{Mod of Pair Diffs:} $\prod |a_i - a_j| \bmod m$ for all pairs is ALWAYS $0$ if $n > m$ (two items share mod $m$). If $n \le m$, just brute force in $\mathcal{O}(n^2)$.
+  \fitem{Pair Sum/XOR Repeat:} If pair sum/XOR is at most $S$, checking $S+1$ pairs guarantees a duplicate value. Break nested $\mathcal{O}(n^2)$ loop early!
+  \fitem{4-Element XOR = 0:} If adjacent items differ by 1 bit (64-bit ints) and $n \ge 130$ ($65$ pairs), 4 items with XOR sum $0$ ALWAYS exist.
+  \fitem{Triangle Exists:} Array has 3 sides forming a triangle ($a+b > c$) if $n \ge 47$ (for $a_i \le 10^9$) or $n \ge 90$ (for $a_i \le 10^{18}$), due to Fibonacci growth.
+  \fitem{Integer Midpoint:} Any $5$ points in 2D ($9$ in 3D) with integer coords ALWAYS have a pair whose midpoint is also an integer (same odd/even parity).
+\end{itemize}
+
+
+\subsection[Requires Mint (modular arithmetic) (Sec.~\ref{sec:mint})] {Code: nCr, nPr}
+\begin{lstlisting}[style=colorcpp]
+vector<mint> fact(mxN), invF(mxN);
+void precompute() {
+  fact[0] = fact[1] = 1;
+  for (int i = 2; i < mxN; ++i)
+    fact[i] = fact[i-1] * i;
+  invF[mxN-1] = fact[mxN-1].inv();
+  for (int i = mxN-2; i >= 0; --i)
+    invF[i] = mint(i+1) * invF[i+1];
+}
+mint nCr(int n, int r) {
+  if (r < 0 || r > n) return 0;
+  return fact[n] * invF[r] * invF[n-r];
+}
+mint nPr(int n, int r) {
+  if (r < 0 || r > n) return 0;
+  return fact[n] * invF[n-r];
+}
+\end{lstlisting}

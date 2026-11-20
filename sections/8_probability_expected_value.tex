@@ -1,0 +1,113 @@
+\section{Probability / Expected Value}
+
+\subsection{Probability Basics}
+\begin{itemize}[left=0pt, itemsep=1pt]
+  \fitem{Definition \& Complement:}
+  $r$ favorable out of $n$ equally likely outcomes:
+  \[
+    P(E) = \frac{r}{n}, \quad P(E') = 1 - P(E)
+  \]
+
+  \fitem{Conditional \& Independence:}
+  \begin{align*}
+    &P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad (P(B) > 0) \\
+    &P(A \cap B) = P(B)\,P(A \mid B) \\
+    &\text{Independent} \iff P(A \cap B) = P(A)\,P(B)
+  \end{align*}
+  {\footnotesize\textit{Ex:} 2 dice sum $=8$ (5 ways); prob both even $= 3/5$.}
+
+  \fitem{Inclusion--Exclusion:}
+  \begin{align*}
+    &P(A \cup B) = P(A) + P(B) - P(A \cap B) \\
+    &P(A \cup B \cup C) = P(A) + P(B) + P(C) \\
+    &\quad - P(A\cap B) - P(B\cap C) - P(A\cap C) \\
+    &\quad + P(A \cap B \cap C)
+  \end{align*}
+  {\footnotesize\textit{Ex:} $x\in[1..12]$ div by 2 or 3: $\tfrac{6}{12}+\tfrac{4}{12}-\tfrac{2}{12}=\tfrac{8}{12}$. (Disjoint $\Rightarrow$ intersections $=0$.)}
+
+  \fitem{Law of Total Probability \& Bayes' Theorem:}
+  \begin{align*}
+    &P(A) = P(A\mid B)P(B) + P(A\mid B^c)P(B^c) \\
+    &P(B\mid A) = \frac{P(A\mid B)P(B)}{P(A)} \quad (P(A) > 0)
+  \end{align*}
+\end{itemize}
+
+\subsection{Expected Value}
+\begin{itemize}[left=0pt, itemsep=1pt]
+  \fitem{Definition (Discrete):}
+  \[
+    \mathbb{E}[X] = \sum_{i} x_i\, P(X = x_i)
+  \]
+  {\footnotesize\textit{Ex:} Fair die $\mathbb{E}[X] = \frac{1+2+3+4+5+6}{6} = 3.5$.}
+
+  \fitem{Linearity (ALWAYS true, even if dependent!):}
+  \begin{align*}
+    &\mathbb{E}[X + Y] = \mathbb{E}[X] + \mathbb{E}[Y] \\
+    &\mathbb{E}[aX + b] = a\,\mathbb{E}[X] + b
+  \end{align*}
+
+  \fitem{Indicator Variables:}
+  $I_A = 1$ if $A$ occurs else $0 \implies \mathbb{E}[I_A] = P(A)$.
+  \[
+    \mathbb{E}\!\left[\sum_i I_i\right] = \sum_i P(I_i = 1)
+  \]
+
+  \fitem{Classic Indicator Examples:}
+  \begin{itemize}[left=0pt, itemsep=0pt, label=$\bullet$]
+    \item Random permutation of $n$:
+      \begin{align*}
+        &\mathbb{E}[\#\text{fixed pts } (a_i = i)] = n \cdot \tfrac{1}{n} = 1 \\
+        &\mathbb{E}[\#\text{mismatches } (a_i \neq i)] = n\!\left(1 - \tfrac{1}{n}\right) = n - 1
+      \end{align*}
+    \item \textbf{Connected components in a tree} (each removed edge adds $+1$ comp):
+      \begin{align*}
+        \mathbb{E}[\#\text{comp}] &= 1 + \sum_{e} P(e \text{ removed}) \\
+                                  &= n - \sum_{e} P(e \text{ kept})
+      \end{align*}
+      {\footnotesize\textit{Ex:} Tree of $n$ nodes, each edge kept w.p. $p \Rightarrow \mathbb{E}[\#\text{comp}] = n - (n-1)p$.}
+  \end{itemize}
+
+  \fitem{Geometric Distribution (1st success, prob $p$):}
+  $P(T=k)=(1-p)^{k-1}p \implies \mathbb{E}[T] = \frac{1}{p}$. \\
+  {\footnotesize\textit{Ex:} Fair coin ($p=\tfrac12$) until 1st Head $\Rightarrow \mathbb{E}[T] = 2$.}
+
+  \fitem{Coupon Collector (collect all $n$ distinct items):}
+  \[
+    \mathbb{E}[\text{trials}] = n \sum_{i=1}^{n} \frac{1}{i} = n H_n \approx n\ln n
+  \]
+  {\footnotesize\textit{Ex:} Roll fair die to see all 6 faces: $6(1+\tfrac12+\dots+\tfrac16)=14.7$.}
+
+  \fitem{Recursive Expectations (DP / States):}
+  Condition on first step (prob $p_i$, cost $r_i$, next state $E_i$):
+  \[
+    \mathbb{E}[X] = \sum_i p_i\,(r_i + E_i)
+  \]
+  \textbf{Self-loop trick (crucial for EV DP):}
+  \[
+    E = c + p\,E + \text{rest} \implies E = \frac{c + \text{rest}}{1 - p}
+  \]
+  {\footnotesize\textit{Ex 1 (roll until 6):} $E = 1 + \tfrac56 E \Rightarrow E = \tfrac{1}{1-5/6} = 6$.} \\
+  {\footnotesize\textit{Ex 2 (2 consecutive heads):}
+  $E_0 = 1 + \tfrac12 E_1 + \tfrac12 E_0 \Rightarrow E_0 = 2 + E_1$;
+  $E_1 = 1 + \tfrac12\cdot 0 + \tfrac12 E_0 \Rightarrow E_1 = 4, \; E_0 = 6$.}
+
+  \fitem{Tail Sum (Expected Max / Integer $X \in [1..M]$):}
+  \[
+    \mathbb{E}[X] = \sum_{k=1}^{M} P(X \ge k)
+  \]
+  {\footnotesize\textit{Ex (max of 2 dice):} $\sum_{k=1}^{6}\!\big(1 - (\tfrac{k-1}{6})^2\big) \approx 4.47$.}
+\end{itemize}
+
+\subsection{Variance (Brief)}
+\begin{align*}
+  &\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 \\
+  &\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)
+\end{align*}
+
+\subsection{Contest Tips}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \fitem Try \textbf{linearity + indicators} first—avoid full distributions if only $\mathbb{E}[X]$ is needed.
+  \fitem In \textbf{EV DP}, let $dp[s] =$ expected steps to reach goal; remove self-loops via $/(1-p)$.
+  \fitem Use \textbf{Tail Sum} $\sum P(X\ge k)$ for expected max/min problems.
+  \fitem Use inclusion--exclusion for unions; Stirling numbers for set partitions (unlabeled boxes).
+\end{itemize}

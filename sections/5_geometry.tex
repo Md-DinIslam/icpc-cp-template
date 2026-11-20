@@ -1,0 +1,746 @@
+\section{Geometry}
+
+% ====================================================================
+\subsection{Basics \& Precision}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \fitem{Constants \& Angle Conversion:}
+  \begin{align*}
+    &\pi = \texttt{acosl(-1)}, \quad \varepsilon = 10^{-9} \\
+    &\text{rad} = \text{deg}\cdot\tfrac{\pi}{180}, \quad
+     \text{deg} = \text{rad}\cdot\tfrac{180}{\pi}
+  \end{align*}
+  {\footnotesize\textit{Note: C++ \texttt{sin/cos/tan/acos/atan2} all take \& return radians.}}
+
+  \fitem{Trigonometry \& Triangle Laws:} \\
+  {\footnotesize\textit{Use: opp (perp), adj (base), hyp. Cosine: 2 sides+$\angle \to$ 3rd side; 3 sides $\to \angle$ (clamp $[-1,1]$). Sine: opp pair $\to$ circumradius $R$.}}
+  \begin{align*}
+    &\sin\theta = \tfrac{\text{opp}}{\text{hyp}}, \quad \cos\theta = \tfrac{\text{adj}}{\text{hyp}}, \quad \tan\theta = \tfrac{\text{opp}}{\text{adj}} \\
+    &\csc\theta = \tfrac{1}{\sin\theta}, \quad \sec\theta = \tfrac{1}{\cos\theta}, \quad \cot\theta = \tfrac{1}{\tan\theta} \\
+    &\sin^2\theta + \cos^2\theta = 1, \quad 1 + \tan^2\theta = \sec^2\theta \\
+    &\textbf{Sine: } \tfrac{a}{\sin A} = \tfrac{b}{\sin B} = \tfrac{c}{\sin C} = 2R \\
+    &\textbf{Cosine: } c^2 = a^2 + b^2 - 2ab\cos C \\
+    &\quad \cos A = \tfrac{b^2+c^2-a^2}{2bc}, \;\; \cos C = \tfrac{a^2+b^2-c^2}{2ab}
+  \end{align*}
+  {\footnotesize\textit{Use: Cosine: $\cos(\angle) = \tfrac{\text{adj}_1^2 + \text{adj}_2^2 - \text{opp}^2}{2\,\text{adj}_1\text{adj}_2}$ (clamp $[-1,1]$). Sine: opp pair $\to 2R$.}}
+
+  \fitem{Pitfalls (check before submit):}
+  \begin{itemize}[left=0pt, itemsep=0pt, label=$\bullet$]
+    \item Integer input $\Rightarrow$ use \texttt{ll} cross/dot, no \texttt{double}.
+    \item Compare squared distances, avoid \texttt{sqrt}.
+    \item \texttt{acos(x)}: clamp $x\in[-1,1]$.
+    \item Doubles: \texttt{fabs(x)<EPS}, never \texttt{x==0}.
+    \item $|coord|\le10^9 \Rightarrow$ cross $\le 8\cdot10^{18}$ fits \texttt{ll}; bigger $\Rightarrow$ \texttt{\_\_int128}.
+    \item Degenerate: duplicate points, all collinear, $n<3$.
+    \item Print: \texttt{cout<<fixed<<setprecision(9)}.
+  \end{itemize}
+\end{itemize}
+% ====================================================================
+\subsection{Points \& Lines (2D)}
+\begin{itemize}[left=0pt, itemsep=0pt]
+    \fitem{Distance, Midpoint, Section Formula:}
+  \begin{align*}
+    &d = \sqrt{(x_2-x_1)^2 + (y_2-y_1)^2} \\
+    &M = \left(\tfrac{x_1+x_2}{2}, \tfrac{y_1+y_2}{2}\right) \\
+    &\text{Divide } m:n \text{ (internal)}: \\
+    &\ x = \tfrac{m x_2 + n x_1}{m+n}, \quad y = \tfrac{m y_2 + n y_1}{m+n} \\
+    &\text{External: replace } m+n \text{ by } m-n,\ + \text{ by } -
+  \end{align*}
+
+
+  \fitem{Line Equations \& Slope:}
+  \begin{align*}
+    &y = mx + c, \quad ax + by + c = 0 \\
+    &m = \tfrac{y_2-y_1}{x_2-x_1} = \tan\theta \\
+    &\text{Vertical: } m=\infty, \quad \text{Horizontal: } m=0 \\
+    &\parallel:\ m_1 = m_2, \quad \perp:\ m_1 m_2 = -1 \\
+    &\tan\theta = \left|\tfrac{m_1 - m_2}{1 + m_1 m_2}\right| \ \text{(angle between)}
+  \end{align*}
+
+  \fitem{Line Through 2 Points $(x_1,y_1),(x_2,y_2)$:}
+  \begin{align*}
+    a = y_1 - y_2, \ \ b = x_2 - x_1, \ \ c = x_1 y_2 - x_2 y_1
+  \end{align*}
+  Parallel to $ax+by+c=0$: change only $c$. \\
+  Perpendicular: $bx - ay + k = 0$.
+  
+  {\footnotesize\textit{Use: Always prefer $ax+by+c=0$ over $y=mx+c$ (safely handles vertical lines $x_1=x_2$).}}
+
+  
+  \fitem{Distance, Foot \& Reflection: $(x_0,y_0)$ to $ax+by+c=0$:}
+  \begin{align*}
+    &d = \tfrac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}} \quad (\text{drop } |\cdot| \to \text{signed}) \\
+    &\text{Let } k = \tfrac{ax_0 + by_0 + c}{a^2 + b^2}: \\
+    &\text{Foot } (f_x, f_y) = (x_0 - k a,\; y_0 - k b) \\
+    &\text{Refl } (r_x, r_y) = (x_0 - 2ka,\; y_0 - 2kb) \\
+    &\text{Parallel lines } (c_1,c_2): \ d = \tfrac{|c_1 - c_2|}{\sqrt{a^2+b^2}}
+  \end{align*}
+  \vspace{-0.4em}
+  {\centering\includegraphics[width=0.46\linewidth]{images/01_foot_reflection}\par}
+  \vspace{-0.2em}
+  {\footnotesize\textit{Use: Closest pt on infinite line, mirror/laser/billiard reflection.}}
+    
+
+  \fitem{Distance: Point $P$ to Line $P_1P_2$ (cross form):}
+  \begin{align*}
+    d = \tfrac{|(P_2 - P_1)\times(P - P_1)|}{|P_2 - P_1|}
+  \end{align*}
+  For a \emph{segment}: if projection falls outside, use distance to the nearer endpoint (see \texttt{distSeg}).
+
+  \fitem{Intersection of $2$ lines $a_1x+b_1y+c_1=0$, $a_2x+b_2y+c_2=0$:}
+  \begin{align*}
+    &D = a_1 b_2 - a_2 b_1 \ \ (\text{det; } D=0 \Rightarrow \parallel/\text{same}) \\
+    &x = \tfrac{b_1 c_2 - b_2 c_1}{D}, \quad y = \tfrac{c_1 a_2 - c_2 a_1}{D}
+  \end{align*}
+  {\footnotesize\textit{Use: Crossing pt $(x,y)$ of 2 infinite lines given as equations (if given 2 pts/line, use \texttt{lineInter}).}}
+
+  \fitem{Polar $\leftrightarrow$ Cartesian \& Rotation:}\\
+  {\footnotesize\textit{All formulas are about origin $(0,0)$. For any center $C$: shift $P-C$ to origin, apply formula, then $+C$ back.}}
+  \begin{align*}
+    &x = r\cos\theta, \quad y = r\sin\theta, \quad r = \sqrt{x^2+y^2} \\
+    &\theta = \texttt{atan2}(y,x) \in (-\pi,\pi] \ \ (+2\pi \text{ if } <0) \\
+    &\text{Rotate } (x,y) \text{ CCW by } \alpha \text{ (CW: use } -\alpha\text{):} \\
+    &x' = x\cos\alpha - y\sin\alpha, \quad y' = x\sin\alpha + y\cos\alpha
+  \end{align*}
+  {\footnotesize\textit{Use: Convert $(\text{dist},\text{angle}) \leftrightarrow (x,y)$, sort pts / min angle via \texttt{atan2}, or rotate shapes.}}
+\end{itemize}
+
+% ====================================================================
+\subsection{Triangle}\label{sec:triangle}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \fitem{Sides, Perimeter, Validity:}
+  \begin{align*}
+    &P = a+b+c, \quad s = \tfrac{a+b+c}{2} \\
+    &\text{Valid} \iff a+b>c \ \text{(for all 3 pairs)} \\
+    &\text{Sides from coordinates: distance formula}
+  \end{align*}
+
+  \fitem{Area (choose by what is given):}
+  \begin{align*}
+    &A = \sqrt{s(s-a)(s-b)(s-c)} \quad \text{(Heron)} \\
+    &A = \tfrac{1}{2}ab\sin C = \tfrac{1}{2}bh = rs = \tfrac{abc}{4R} \\
+    &A = \tfrac{1}{2}|(B-A)\times(C-A)| \quad \text{(cross)}
+  \end{align*}
+
+  \fitem{Angle Type (largest side $c$):}
+  \begin{align*}
+    c^2 < a^2+b^2 \text{ acute}, \ = \text{ right}, \ > \text{ obtuse}
+  \end{align*}
+
+  \fitem{Right Triangle ($c$ = hypotenuse):}
+  \begin{align*}
+    c^2 = a^2+b^2,\; A = \tfrac{ab}{2},\; R = \tfrac{c}{2},\; r = \tfrac{a+b-c}{2}
+  \end{align*}
+
+  \fitem{Equilateral (side $a$):}
+  \begin{align*}
+    h = \tfrac{\sqrt3}{2}a,\; A = \tfrac{\sqrt3}{4}a^2,\; r = \tfrac{\sqrt3}{6}a,\; R = \tfrac{\sqrt3}{3}a
+  \end{align*}
+
+  \fitem{Isosceles (equal sides $a$, base $b$):}
+  \begin{align*}
+    h = \tfrac{\sqrt{4a^2-b^2}}{2}, \quad A = \tfrac{b}{4}\sqrt{4a^2-b^2}
+  \end{align*}
+
+  \fitem{Centers (vertices $A,B,C$; opposite sides $a,b,c$):}
+  \begin{align*}
+    &\text{\textbf{Centroid} } G = \big(\tfrac{x_1+x_2+x_3}{3},\; \tfrac{y_1+y_2+y_3}{3}\big) \\
+    &\text{\textbf{Incenter} } I(c_x, c_y): \\
+    &\quad a=|BC|,\; b=|CA|,\; c=|AB| \text{ (opp. sides)} \\
+    &\quad c_x = \tfrac{ax_1 + bx_2 + cx_3}{a+b+c},\; c_y = \tfrac{ay_1 + by_2 + cy_3}{a+b+c} \\
+    &\quad \text{Inradius } r = \tfrac{A}{s} = \tfrac{|(B-A)\times(C-A)|}{a+b+c} \\
+    &\text{\textbf{Circumcenter} } O(U_x, U_y), \; d_i = x_i^2+y_i^2: \\
+    &\quad D = 2\big[x_1(y_2-y_3) + x_2(y_3-y_1) \\
+    &\qquad\quad + x_3(y_1-y_2)\big] \\
+    &\quad U_x = \tfrac{1}{D}\big[d_1(y_2-y_3) + d_2(y_3-y_1) \\
+    &\qquad\quad + d_3(y_1-y_2)\big] \\
+    &\quad U_y = \tfrac{1}{D}\big[d_1(x_3-x_2) + d_2(x_1-x_3) \\
+    &\qquad\quad + d_3(x_2-x_1)\big] \\
+    &\quad \text{Circumradius } R = \tfrac{abc}{4A} = \text{dist}(O, A) \\
+    &\text{\textbf{Orthocenter} } H = A+B+C-2O
+  \end{align*}
+  $D=0 \Rightarrow$ collinear. $G,O,H$ collinear (\textbf{Euler line}), $HG:GO = 2:1$.
+  \vspace{-0.3em}
+    \noindent\includegraphics[width=0.485\linewidth]{images/12_triangle_circles}\hfill%
+    \includegraphics[width=0.485\linewidth]{images/13_triangle_lines}\par
+    \vspace{-0.2em}
+    
+  {\footnotesize\textit{Use: $O$ = circumcircle; $I$ = incircle (dist to sides = $r$); $G$ = center of mass; $H$ = altitudes.}}
+
+  \fitem{Triangle Lines (Median, Height, Bisector):}
+  \begin{align*}
+    &\text{Median (to mid of } a\text{): } m_a = \tfrac{1}{2}\sqrt{2b^2 + 2c^2 - a^2} \\
+    &\text{Height ($\perp$ to } a\text{): } h_a = \tfrac{2A}{a} \\
+    &\text{Angle bisector of } A \text{ hits } BC \text{ at } D: \\
+    &\quad \tfrac{BD}{DC} = \tfrac{c}{b} \implies BD = \tfrac{a\,c}{b+c} \\
+    &\text{Isosceles } (x, x,\; 120^\circ): \text{ 3rd side} = \sqrt{3}\,x
+  \end{align*}
+  {\footnotesize\textit{Use: Find median/height from 3 sides, split opp. side by bisector, or short diagonal of regular hexagon ($120^\circ$).}}
+
+  \fitem{Stewart\textquotesingle s Theorem (cevian $d$ splits side $a$ into $m,n$):}
+  \begin{align*}
+    &b^2 m + c^2 n = a(d^2 + mn) \\
+    &\text{Bisector length: } t_a = \tfrac{2\sqrt{bc\,s(s-a)}}{b+c} = \sqrt{bc - mn}
+  \end{align*}
+  {\footnotesize\textit{Use: Any cevian length (median when $m=n=a/2$, bisector $m:n=c:b$).}}
+  
+\end{itemize}
+% ====================================================================
+\subsection{Quadrilateral}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \fitem{General Quadrilateral:}
+  \begin{align*}
+    &\text{Area} = \text{Shoelace (or 2 triangles)} \\
+    &\text{Area} = \tfrac{1}{2} d_1 d_2 \sin\varphi \quad (\varphi: \text{angle bet\textsuperscript{n}. diagonals})
+  \end{align*}
+
+  \fitem{Rectangle (length $l$, width $w$, diag $d$):}
+  \begin{align*}
+    &P = 2(l+w), \quad A = lw, \quad d = \sqrt{l^2+w^2} \\
+    &l = \tfrac{P}{2} - w, \quad w = \tfrac{P}{2} - l
+  \end{align*}
+
+  \fitem{Square (side $a$):}
+  \begin{align*}
+    P = 4a, \quad A = a^2, \quad d = \sqrt2\,a
+  \end{align*}
+
+  \fitem{Parallelogram (sides $a,b$; height $h$; $\theta$):}
+  \begin{align*}
+    &P = 2(a+b), \quad A = a\,h = ab\sin\theta \\
+    &d_1^2 + d_2^2 = 2(a^2 + b^2)
+  \end{align*}
+
+  \fitem{Rhombus (side $a$, diags $d_1 \perp d_2$):}
+  \begin{align*}
+    P = 4a, \quad A = \tfrac{d_1 d_2}{2} = a^2\sin\theta, \quad a = \tfrac{1}{2}\sqrt{d_1^2+d_2^2}
+  \end{align*}
+
+  \fitem{Trapezium (parallel $a,b$; slant $c,d$):}
+  \begin{align*}
+    &P = a+b+c+d, \quad \text{Midline} = \tfrac{a+b}{2} \\
+    &h = \tfrac{2A_\Delta}{|a-b|}, \quad A = \tfrac{(a+b)h}{2} = \tfrac{a+b}{|a-b|}A_\Delta \\
+    &\text{where } A_\Delta = \text{Heron}(|a-b|,\; c,\; d) \quad \text{(Sec. ~\ref{sec:triangle})}
+  \end{align*}
+
+  \fitem{Kite (pairs $a,b$; diags $d_1 \perp d_2$):}
+  \begin{align*}
+    P = 2(a+b), \quad A = \tfrac{1}{2}d_1 d_2
+  \end{align*}
+
+  \fitem{Cyclic Quadrilateral (sides $a,b,c,d$, $s=\tfrac{a+b+c+d}{2}$):}
+  \begin{align*}
+    &A = \sqrt{(s-a)(s-b)(s-c)(s-d)} \quad \\
+    &\text{Ptolemy: } d_1 d_2 = ac + bd \\
+    &\text{Opposite angles: } \angle A + \angle C = \angle B + \angle D = 180^\circ
+  \end{align*}
+  \vspace{-0.4em}
+  {\centering\includegraphics[width=0.44\linewidth]{images/03_quad_cyclic}\par}
+  \vspace{-0.2em}
+\end{itemize}
+  {\footnotesize\textit{Use: Max possible area from 4 given sides $a,b,c,d$ is always cyclic; test cyclic via Ptolemy $d_1d_2=ac+bd$.}}
+
+% ====================================================================
+\subsection{Circle \& Ellipse}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \fitem{Circle Terms Quick Key:} \\
+  {\footnotesize
+  \textbf{Tangent} (Sporshok): Line touching at 1 pt ($d=r$, perp. to radius)\\
+  \textbf{Secant} (Chedok): Line cutting circle at 2 pts ($d<r$)\\
+  \textbf{Sector} (Brittokola): 2 radii + arc (pizza slice, $A = \tfrac{1}{2}r^2\theta$)\\
+  \textbf{Segment} (Britto-ongsho): Chord + arc cap ($A = \tfrac{1}{2}r^2(\theta-\sin\theta)$)\\
+  \textbf{Sagitta} (Uchhota/Shor): Chord midpoint to arc ($h = r(1-\cos\tfrac{\theta}{2})$)
+  }
+  
+  \fitem{Circle Equations:}
+  \begin{align*}
+    &(x-a)^2 + (y-b)^2 = r^2 \quad \text{center } (a,b) \\
+    &x^2 + y^2 + 2gx + 2fy + c = 0 \\
+    &\text{Center} = (-g,-f), \quad r = \sqrt{g^2 + f^2 - c} \\
+    &\text{Chord on } x\text{-axis} = 2\sqrt{g^2 - c} \\
+    &\text{Chord on } y\text{-axis} = 2\sqrt{f^2 - c}
+  \end{align*}
+
+  \fitem{Fundamentals:}
+  \begin{align*}
+    &C = 2\pi r, \quad A = \pi r^2 \\
+    &\text{Inscribed angle} = \tfrac{1}{2}\,\text{central angle} \\
+    &\text{Angle in semicircle} = 90^\circ
+  \end{align*}
+
+  \fitem{Arc Length $s$ \& Sector Area:}
+  \begin{align*}
+    &s = \tfrac{\theta}{360^\circ}\cdot 2\pi r \ [\deg], \quad s = r\theta \ [\text{rad}] \\
+    &A_{sec} = \tfrac{\theta}{360^\circ}\pi r^2 \ [\deg], \quad A_{sec} = \tfrac{1}{2}r^2\theta \ [\text{rad}] \\
+    &A_{segment} = \tfrac{1}{2}r^2(\theta - \sin\theta) \ [\text{rad}]
+  \end{align*}
+    {\footnotesize\textit{Use: Pizza slice = Sector; chord-cut cap = Segment; circular track distance = Arc $r\theta$.}}
+
+  \fitem{Chord Length $c$:}\\
+  \noindent\begin{minipage}[c]{0.58\linewidth}
+    $\displaystyle c = 2r\sin\tfrac{\theta}{2}$ \ $[\theta\text{ rad}]$\\[3pt]
+    $\displaystyle c = 2\sqrt{r^2 - d^2}$\\[2pt]
+    {\footnotesize ($d$ = dist. from center)}
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{0.39\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/04_circle_segment}
+  \end{minipage}
+  
+    \fitem{Tangent \& Power of a Point ($d$ = dist. to center):}
+  \begin{align*}
+    &\text{Tangent length} = \sqrt{d^2 - r^2} \\
+    &\text{Power} = d^2 - r^2 \ (>0 \text{ outside}, <0 \text{ inside})
+  \end{align*}
+  {\footnotesize\textit{Use: Rope/sightline length from outside pt to circle; pt inside/outside check ($d^2 < r^2$).}}
+
+  \fitem{Line--Circle (dist. $h$ center to line):}
+  \begin{align*}
+    &h > r:\ \text{none}, \quad h = r:\ \text{tangent} \\
+    &h < r:\ \text{2 points}
+  \end{align*}
+
+  \fitem{Two Circles ($d$ = dist. between centers):}
+  \begin{align*}
+    &d > r_1 + r_2: \text{apart (4 common tangents)} \\
+    &d = r_1 + r_2: \text{external touch (3)} \\
+    &|r_1 - r_2| < d < r_1 + r_2: \text{2 points (2)} \\
+    &d = |r_1 - r_2|: \text{internal touch (1)} \\
+    &d < |r_1 - r_2|: \text{one inside other (0)}
+  \end{align*}
+
+  \fitem{Lens (intersection) Area of Two Circles:}
+  \begin{align*}
+    A &= r_1^2\cos^{-1}\tfrac{d^2 + r_1^2 - r_2^2}{2 d r_1} \\
+      &+ r_2^2\cos^{-1}\tfrac{d^2 + r_2^2 - r_1^2}{2 d r_2} \\
+      &- \tfrac{1}{2}\sqrt{(-d+r_1+r_2)(d+r_1-r_2)} \\
+      &\quad\ \cdot\sqrt{(d-r_1+r_2)(d+r_1+r_2)}
+  \end{align*}
+  \vspace{-0.4em}
+  {\centering\includegraphics[width=0.46\linewidth]{images/05_circle_lens}\par}
+  \vspace{-0.2em}
+    {\footnotesize\textit{Use: If $d \ge r_1+r_2 \to 0$; if $d \le |r_1-r_2| \to \pi\min(r_1,r_2)^2$; else formula.}}
+
+  
+  \fitem{Ellipse (semi-axes $a,b$):}
+  \begin{align*}
+    &\tfrac{x^2}{a^2} + \tfrac{y^2}{b^2} = 1, \quad A = \pi a b \\
+    &P \approx \pi\left[3(a+b) - \sqrt{(3a+b)(a+3b)}\right]
+  \end{align*}
+\end{itemize}
+
+% ====================================================================
+\subsection{Polygon}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \fitem{Angles of $n$-gon:}
+  \begin{align*}
+    &\text{Sum of interior} = (n-2)\cdot 180^\circ \\
+    &\text{Regular: interior}=\tfrac{(n-2)180^\circ}{n}, \ 
+    \\ &\text{exterior}=\tfrac{360^\circ}{n} \\
+    &\text{Diagonals} = \tfrac{n(n-3)}{2}
+  \end{align*}
+
+  \fitem{Regular Polygon (side $s$):}
+  \begin{align*}
+    &P = ns, \quad A = \tfrac{n s^2}{4\tan(\pi/n)} = \tfrac{1}{2}P\,a_p \\
+    &a_p = \tfrac{s}{2\tan(\pi/n)} = R\cos\tfrac{\pi}{n} \ \text{(apothem)} \\
+    &R = \tfrac{s}{2\sin(\pi/n)}, \quad \text{Hex: } A = \tfrac{3\sqrt3}{2}s^2,\ R=s
+  \end{align*}
+  \noindent\begin{minipage}[c]{0.58\linewidth}
+    \textbf{apothem}: Perpendicular distance from center to any side of a regular polygon.
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.40\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/06_polygon_apothem}
+  \end{minipage}
+  
+
+  \fitem{Shoelace Area (vertices in order, $p_n = p_0$):}
+  \begin{align*}
+    A &= \tfrac{1}{2}\left|\sum_{i=0}^{n-1}(x_i y_{i+1} - x_{i+1} y_i)\right| \\
+      &= \tfrac{1}{2}\left|\sum_{i=0}^{n-1}(p_i \times p_{i+1})\right| \quad (\text{see \texttt{area2}})
+  \end{align*}
+  Signed $>0 \Rightarrow$ CCW order. Keep $2A$ as integer.\\
+  {\footnotesize\textit{Use: Area of any simple polygon (convex or concave); sign tells CCW ($>0$) vs CW ($<0$).}}
+
+  \fitem{Perimeter:}
+  \begin{align*}
+    P = \sum_{i=0}^{n-1}\sqrt{(x_{i+1}-x_i)^2 + (y_{i+1}-y_i)^2}
+  \end{align*}
+
+  \fitem{Centroid of Simple Polygon:}
+  \begin{align*}
+    &C_x = \tfrac{1}{6A}\sum (x_i + x_{i+1})(x_i y_{i+1} - x_{i+1} y_i) \\
+    &C_y = \tfrac{1}{6A}\sum (y_i + y_{i+1})(x_i y_{i+1} - x_{i+1} y_i)
+  \end{align*}
+  $A$ = \emph{signed} shoelace area (not absolute).
+
+  \fitem{Pick's Theorem (lattice polygon):}
+  \begin{align*}
+    &A = I + \tfrac{B}{2} - 1 \iff I = \tfrac{2A - B + 2}{2} \\
+    &B = \sum \gcd(|\Delta x|, |\Delta y|) \ \text{over all edges}
+  \end{align*}
+  \noindent\begin{minipage}[c]{0.56\linewidth}
+    $|\Delta x|=|x_i-x_{i+1}|$, $|\Delta y|=|y_i-y_{i+1}|$.\\
+    $A$: area,\; $I$: inside,\; $B$: border pts.
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{0.42\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/09_picks_theorem}
+  \end{minipage}\\
+  {\footnotesize\textit{Use: Count integer lattice pts strictly inside ($I$) or on border ($B$) of integer polygon in $O(n)$.}}
+
+  
+  \fitem{Convex Check:} all $\text{cross}(p_i,p_{i+1},p_{i+2})$ have the same sign (ignore $0$).
+
+  \fitem{Point in Polygon:} ray casting (code below). Result: outside / on boundary / inside.
+
+  \fitem{Convex Hull:} Monotone Chain $O(n\log n)$ (code below). Diameter (farthest pair) = rotating calipers on hull.
+\end{itemize}
+
+% ====================================================================
+\subsection{3D Shapes}
+\begin{itemize}[left=0pt, itemsep=0pt]
+    \fitem{Symbol Key:} \\
+  $V$: volume,\; $LSA$: lateral/side surface area (no base),\;
+  $TSA$: total surface area (all faces);\;
+  $d_{\text{face}}, d_{\text{space}}$: face \& 3D space diagonal;\;
+  $l$: cone slant height ($\sqrt{r^2+h^2}$);\;
+  $r_1,r_2$: frustum top \& bottom radii;\;
+  $B, P_b, H$: prism/pyramid base area, base perim \& height.
+  \fitem{Cuboid ($l,w,h$):}
+  \begin{align*}
+    &V = lwh, \quad d = \sqrt{l^2+w^2+h^2} \\
+    &TSA = 2(lw+wh+hl), \quad LSA = 2h(l+w)
+  \end{align*}
+
+  \fitem{Cube (side $a$):}
+  \begin{align*}
+    &V = a^3, \quad TSA = 6a^2, \quad LSA = 4a^2 \\
+    &d_{face} = \sqrt2\,a, \quad d_{space} = \sqrt3\,a
+  \end{align*}
+
+  \fitem{Sphere:}
+  \begin{align*}
+    V = \tfrac{4}{3}\pi r^3, \quad \text{Surface} = 4\pi r^2
+  \end{align*}
+
+  \fitem{Hemisphere:}
+  \begin{align*}
+    &V = \tfrac{2}{3}\pi r^3 \\
+    &LSA = 2\pi r^2, \quad TSA = 3\pi r^2
+  \end{align*}
+
+  \fitem{Cylinder:}
+  \begin{align*}
+    &V = \pi r^2 h, \quad LSA = 2\pi r h \\
+    &TSA = 2\pi r(r+h)
+  \end{align*}
+
+  \fitem{Cone (slant $l = \sqrt{r^2+h^2}$):}\\
+  \noindent\begin{minipage}[c]{0.55\linewidth}
+    $\displaystyle V = \tfrac{1}{3}\pi r^2 h$\\[3pt]
+    $LSA = \pi r l$\\[2pt]
+    $TSA = \pi r(r+l)$
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{0.42\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/07_3d_cone_frustum}
+  \end{minipage}
+  
+
+  \fitem{Frustum of Cone ($r_1,r_2$):}
+  \begin{align*}
+    V = \tfrac{\pi h}{3}(r_1^2 + r_1 r_2 + r_2^2)
+  \end{align*}
+    {\footnotesize\textit{Use: Cut cone / glass / bucket liquid volume problems.}}
+
+  \fitem{Prism (base area $B$, perimeter $P_b$, height $H$):}
+  \begin{align*}
+    V = B\,H, \quad TSA = 2B + P_b H
+  \end{align*}
+  Triangular prism: $B = \tfrac{1}{2}\,\text{base}\cdot\text{height}$.
+
+  \fitem{Pyramid:} $V = \tfrac{1}{3}B\,H$.
+
+  \fitem{Regular Tetrahedron (edge $a$):}
+  \begin{align*}
+    V = \tfrac{\sqrt2}{12}a^3, \quad \text{Surface} = \sqrt3\,a^2
+  \end{align*}
+\end{itemize}
+
+% ====================================================================
+\subsection{Vectors}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \fitem{Dot Product:}
+  \begin{align*}
+    &\mathbf a\cdot\mathbf b = a_x b_x + a_y b_y + a_z b_z = |\mathbf a||\mathbf b|\cos\theta \\
+    &\text{Perp (Orthogonal, } 90^\circ\text{)} \iff \mathbf a\cdot\mathbf b = 0
+  \end{align*}
+  {\footnotesize\textit{For lines $AB,CD$: use dir vectors $\mathbf u=B-A,\; \mathbf v=D-C$ ($\mathbf u\cdot\mathbf v=0 \Rightarrow \perp$). Also checks angle ($>0$ acute, $<0$ obtuse) \& seg projection ($0\le t\le 1$).}}
+
+  \fitem{Cross Product:}
+  \begin{align*}
+    &\mathbf a\times\mathbf b = (a_y b_z - a_z b_y,\ a_z b_x - a_x b_z, \\
+    &\qquad\qquad\quad a_x b_y - a_y b_x) \\
+    &\text{2D: } \mathbf a\times\mathbf b = a_x b_y - a_y b_x = |\mathbf a||\mathbf b|\sin\theta \\
+    &\text{Parallel / Collinear} \iff \mathbf a\times\mathbf b = 0
+  \end{align*}
+  {\footnotesize\textit{For lines $AB,CD$: $\mathbf u\times\mathbf v=0 \Rightarrow \parallel$. Also left/right turn ($>0$ CCW, $<0$ CW), area, hull \& seg intersection.}}
+
+  \fitem{Areas \& Volume from Vectors:}
+  \begin{align*}
+    &\text{Parallelogram} = |\mathbf a\times\mathbf b| \\
+    &\text{Triangle} = \tfrac{1}{2}|\mathbf a\times\mathbf b| \\
+    &\text{Tetrahedron } V = \tfrac{1}{6}\left|(\mathbf a\times\mathbf b)\cdot\mathbf c\right|
+  \end{align*}
+
+  \fitem{Orientation of $A,B,C$:} $\text{cr} = \overrightarrow{AB}\times\overrightarrow{AC}$\\
+  \noindent\begin{minipage}[c]{0.55\linewidth}
+    $\text{cr}>0:$ CCW (left)\\[2pt]
+    $\text{cr}<0:$ CW (right)\\[2pt]
+    $\text{cr}=0:$ collinear
+  \end{minipage}\hfill%
+  \begin{minipage}[c]{0.42\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/08_vectors_ccw}
+  \end{minipage}\\
+  Used in: hull, segment intersection, polygon checks.
+  
+
+  \fitem{Projection of $\mathbf A$ on $\mathbf B$:}
+  \begin{align*}
+    \text{proj} = \tfrac{\mathbf A\cdot\mathbf B}{\mathbf B\cdot\mathbf B}\,\mathbf B, \quad
+    \text{scalar}\in[0,1] \Rightarrow \text{between } \mathbf 0, \mathbf B
+  \end{align*}
+
+  \fitem{Plane $ax+by+cz+d=0$ (3D):}
+  \begin{align*}
+    &\text{Normal from 3 pts: } \mathbf n = \overrightarrow{AB}\times\overrightarrow{AC} \\
+    &\text{Dist}(x_0,y_0,z_0) = \tfrac{|ax_0 + by_0 + cz_0 + d|}{\sqrt{a^2+b^2+c^2}} \\
+    &\text{Point to line } AB: \ \tfrac{|(P-A)\times(B-A)|}{|B-A|}
+  \end{align*}
+    {\footnotesize\textit{Use: Plane eq. from 3 pts ($d = -\mathbf{n}\cdot A$); 4 pts coplanar $\iff$ tetrahedron $V=0$.}}
+\end{itemize}
+
+% ====================================================================
+\subsection{Code: Point \& Primitives}\label{sec:point}
+\begin{lstlisting}[style=colorcpp]
+// Line (inf): a.cross(b,p)==0 (>0 L, <0 R)
+// Seg  [a,b]: onSeg(a,b,p)
+// Ray  a->b:  cross==0 && (b-a).dot(p-a)>=0
+const ld EPS = 1e-9, PI = acosl(-1);
+template<class T> int sgn(T v){return (v>0)-(v<0);}
+struct P {//(for double: ld x,y)
+  ll x, y;
+  P operator+(P o) const {return {x+o.x, y+o.y};}
+  P operator-(P o) const {return {x-o.x, y-o.y};}
+  P operator*(ll k) const {return {x*k, y*k};}
+  ll dot(P o) const {return x*o.x + y*o.y;}
+  ll cross(P o) const {return x*o.y - y*o.x;}
+  // (b-a)x(c-a): >0 => c is LEFT of a->b (CCW)
+  ll cross(P b, P c) const {return (b-*this).cross(c-*this);}
+  ll n2() const {return x*x + y*y;}   // |p|^2
+  ld dist() const {return sqrtl(n2());}
+  bool operator<(P o) const {return tie(x,y) < tie(o.x,o.y);}
+  bool operator==(P o) const { return tie(x, y)==tie(o.x, o.y); }
+};
+istream& operator>>(istream &i, P &p){return i >> p.x >> p.y;}
+ostream& operator<<(ostream &o, P p){return o << p.x << ' ' << p.y;}
+// p lies on segment ab (endpoints included)
+bool onSeg(P a, P b, P p) {
+  return a.cross(b,p) == 0 &&
+    min(a.x,b.x) <= p.x && p.x <= max(a.x,b.x) &&
+    min(a.y,b.y) <= p.y && p.y <= max(a.y,b.y);
+}
+// segments ab and cd intersect (touching counts)
+bool segInter(P a, P b, P c, P d) {
+  int d1 = sgn(a.cross(b,c)), d2 = sgn(a.cross(b,d));
+  int d3 = sgn(c.cross(d,a)), d4 = sgn(c.cross(d,b));
+  if (d1*d2 < 0 && d3*d4 < 0) return 1;// proper cross
+  return onSeg(a,b,c) || onSeg(a,b,d) ||
+         onSeg(c,d,a) || onSeg(c,d,b);// touch/overlap
+}
+// distance point p to segment ab
+ld distSeg(P a, P b, P p) {
+  if ((b-a).dot(p-a) <= 0) return (p-a).dist();
+  if ((a-b).dot(p-b) <= 0) return (p-b).dist();
+  return fabsl((ld)a.cross(b,p)) / (b-a).dist();
+}
+// intersection point of LINES ab and cd (false if parallel)
+bool lineInter(P a, P b, P c, P d, ld &ix, ld &iy) {
+  ll den = (b-a).cross(d-c);
+  if (den == 0) return 0;
+  ld t = (ld)(c-a).cross(d-c) / den;
+  ix = a.x + t*(b-a).x;  iy = a.y + t*(b-a).y;
+  return 1;
+}
+// angle at b in triangle a-b-c (radians)
+ld angleAt(P a, P b, P c) {
+  ld v = (ld)(a-b).dot(c-b) / ((a-b).dist() * (c-b).dist());
+  return acosl(max((ld)-1, min((ld)1, v)));
+}
+\end{lstlisting}
+
+\subsection[Requires Point Template (Sec.~\ref{sec:point})]{Code: Polygon \& Convex Hull}
+\begin{lstlisting}[style=colorcpp]
+// twice the signed area (>0 => CCW). Area = abs(.)/2
+ll area2(const vector<P> &p) {
+  ll s = 0; int n = p.size();
+  for (int i = 0; i < n; i++) s += p[i].cross(p[(i+1)%n]);
+  return s;
+}
+// 0 = outside, 1 = on boundary, 2 = inside (any simple polygon)
+int inPoly(const vector<P> &p, P q) {
+  int n = p.size(); bool in = 0;
+  for (int i = 0; i < n; i++) {
+    P a = p[i], b = p[(i+1)%n];
+    if (onSeg(a,b,q)) return 1;
+    if ((a.y > q.y) != (b.y > q.y)) {// edge crosses ray
+      ll c = a.cross(b,q);
+      if (b.y > a.y ? c > 0 : c < 0) in = !in;
+    }
+  }
+  return in ? 2 : 0;
+}
+
+// Convex Hull (Monotone Chain), O(n log n)
+// returns CCW order, collinear points REMOVED
+// (to keep collinear: change <=0 to <0, n>=3 non-collinear)
+vector<P> hull(vector<P> p) {
+  sort(all(p));
+  p.erase(unique(all(p)), p.end());
+  int n = p.size();
+  if (n < 3) return p;
+  vector<P> h;
+  for (int rep = 0; rep < 2; rep++) { // lower, then upper
+    int m = h.size();
+    for (P c : p) {
+      while ((int)h.size() - m >= 2 &&
+             h[h.size()-2].cross(h.back(), c) <= 0)
+        h.pop_back();
+      h.push_back(c);
+    }
+    h.pop_back();// last pt repeats
+    reverse(all(p));
+  }
+  return h;
+}
+// Farthest pair of pts (max dist^2) in O(n)
+// Pass h = hull(p) (CCW); dist = sqrtl(diam2(h))
+ll diam2(const vector<P> &h) {
+  int n = h.size();
+  if (n == 1) return 0;
+  if (n == 2) return (h[0]-h[1]).n2();
+  ll r = 0;
+  for (int i = 0, j = 1; i < n; i++) {
+    P a = h[i], b = h[(i+1)%n];
+    while (a.cross(b, h[(j+1)%n]) > a.cross(b, h[j]))
+      j = (j+1) % n;
+    r = max({r, (a-h[j]).n2(), (b-h[j]).n2()});
+  }
+  return r;
+}
+// Closest pair of pts (min dist^2) in O(n log n)
+// Output: min dist^2 (actual dist = sqrtl(ans))
+ll closest2(vector<P> p) {
+  sort(all(p)); // sort by (x, y)
+  set<arr<ll, 2>> st; // active pts as {y, x}
+  ll best = LLONG_MAX;
+  for (int i = 0, j = 0; i < sz(p); i++) {
+    if (i && p[i] == p[i-1]) return 0; // dup pt
+    ll d = ceill(sqrtl((ld)best));
+    while (p[i].x - p[j].x >= d) {
+      st.erase({p[j].y, p[j].x}); j++;
+    }
+    auto it = st.lower_bound({p[i].y - d, LLONG_MIN});
+    for (; it != st.end() && (*it)[0] <= p[i].y + d; ++it) {
+      auto [y, x] = *it;
+      best = min(best, (p[i] - P{x, y}).n2());
+    }
+    st.insert({p[i].y, p[i].x});
+  }
+  return best;
+}
+// hull perimeter: sum of (h[i]-h[(i+1)%n]).dist()
+// all points inside polygon area: Pick's / shoelace
+\end{lstlisting}
+
+% \subsection{Code: Circle}
+% \begin{lstlisting}[style=colorcpp]
+% typedef pair<ld,ld> PD;
+% // circle(c,r) & line ax+by+c0=0 -> intersection points
+% vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
+%   ld n2 = a*a + b*b;
+%   ld k = (a*cx + b*cy + c0) / n2;
+%   ld fx = cx - a*k, fy = cy - b*k;   // foot of center
+%   ld h2 = r*r - k*k*n2;              // r^2 - dist^2
+%   vector<PD> res;
+%   if (h2 < -EPS) return res;         // no intersection
+%   ld t = sqrtl(max((ld)0, h2) / n2);
+%   res.push_back({fx - b*t, fy + a*t});
+%   if (h2 > EPS) res.push_back({fx + b*t, fy - a*t});
+%   return res;
+% }
+% // circle & circle -> intersection points
+% // (0 pts if apart / inside; ignores identical circles)
+% vector<PD> circleCircle(ld x1, ld y1, ld r1, ld x2, ld y2, ld r2) {
+%   ld d = hypotl(x2-x1, y2-y1);
+%   vector<PD> res;
+%   if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS)
+%     return res;
+%   ld a = (r1*r1 - r2*r2 + d*d) / (2*d);
+%   ld h = sqrtl(max((ld)0, r1*r1 - a*a));
+%   ld mx = x1 + a*(x2-x1)/d, my = y1 + a*(y2-y1)/d;
+%   res.push_back({mx + h*(y2-y1)/d, my - h*(x2-x1)/d});
+%   if (h > EPS)
+%     res.push_back({mx - h*(y2-y1)/d, my + h*(x2-x1)/d});
+%   return res;
+% }
+% \end{lstlisting}
+
+
+\subsection{Code: Circle}
+\noindent
+\includegraphics[width=0.48\linewidth]{images/10_circle_line}\hfill
+\includegraphics[width=0.48\linewidth]{images/11_circle_circle}
+\begin{lstlisting}[style=colorcpp, aboveskip=2pt]
+// Find 0, 1 (tangent), or 2 cross pts (P1, P2)
+// of circle (cx,cy,r) & line ax+by+c0=0.
+// (From 2 pts p1,p2: a=y1-y2, b=x2-x1, c0=p1xp2)
+// Use: line/laser cutting circle, chord endpoints
+typedef pair<ld,ld> PD;
+vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
+  ld n2 = a*a + b*b;
+  ld k = (a*cx + b*cy + c0) / n2;
+  ld fx = cx - a*k, fy = cy - b*k;   // foot F
+  ld h2 = r*r - k*k*n2;              // r^2 - dist^2
+  vector<PD> res;
+  if (h2 < -EPS) return res;         // no intersect
+  ld t = sqrtl(max((ld)0, h2) / n2);
+  res.push_back({fx - b*t, fy + a*t});
+  if (h2 > EPS) res.push_back({fx + b*t, fy - a*t});
+  return res;
+}
+// Find 0, 1 (touch), or 2 cross pts (P1, P2)
+// of circles (x1,y1,r1) & (x2,y2,r2).
+// (Returns empty if apart, inside, or identical)
+// Use: 2 radar/range circles intersection pts
+vector<PD> circleCircle(ld x1, ld y1, ld r1, ld x2, ld y2, ld r2) {
+  ld d = hypotl(x2-x1, y2-y1);
+  vector<PD> res;
+  if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS)
+    return res;
+  ld a = (r1*r1 - r2*r2 + d*d) / (2*d);
+  ld h = sqrtl(max((ld)0, r1*r1 - a*a));
+  ld mx = x1 + a*(x2-x1)/d, my = y1 + a*(y2-y1)/d;
+  res.push_back({mx + h*(y2-y1)/d, my - h*(x2-x1)/d});
+  if (h > EPS)
+    res.push_back({mx - h*(y2-y1)/d, my + h*(x2-x1)/d});
+  return res;
+}
+\end{lstlisting}

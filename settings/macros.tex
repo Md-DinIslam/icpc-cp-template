@@ -1,0 +1,54 @@
+\definecolor{codebg}{rgb}{0.95,0.95,0.95}
+\definecolor{comment_color}{RGB}{0,102,0}
+\definecolor{keyword_color}{RGB}{0,92,197}
+\definecolor{string_color}{RGB}{138,43,226}
+\definecolor{function_color}{RGB}{255,0,255}
+
+\lstdefinestyle{colorcpp}{
+    language=C++,
+    keywordstyle=\color{keyword_color}\bfseries,
+    commentstyle=\color{comment_color}\itshape,
+    stringstyle=\color{string_color},
+    % functionstyle=\color{function_color},
+    emph={cout, cin, vector, map, set, long long, int},
+    emphstyle=\color{function_color}
+}
+
+\lstdefinestyle{colorpython}{
+    language=Python,
+    keywordstyle=\color{keyword_color}\bfseries,
+    commentstyle=\color{comment_color}\itshape,
+    stringstyle=\color{string_color},
+    % functionstyle=\color{function_color},
+    emph={print, input, len, range, int, float, str, list, dict},
+    emphstyle=\color{function_color}
+}
+
+\lstdefinestyle{colorbash}{
+    language=bash,
+    keywordstyle=\color{keyword_color}\bfseries,
+    commentstyle=\color{comment_color}\itshape,
+    stringstyle=\color{string_color},
+    % functionstyle=\color{function_color},
+    emph={cout, cin, vector, map, set, long long, int},
+    emphstyle=\color{function_color}
+}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    numberstyle=\tiny\color{gray},
+    numbersep=3pt,
+    xleftmargin=3pt,
+    frame=none,
+    aboveskip=2pt,
+    belowskip=3pt,
+    rulecolor=\color{black},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=2,
+    captionpos=b
+}
+
+\providecommand{\fitem}[1]{\item\small\textbf{#1}}
+
+\newcommand{\secsep}{\par\vspace{2pt}\noindent\rule{\linewidth}{0.4pt}\par\vspace{2pt}}

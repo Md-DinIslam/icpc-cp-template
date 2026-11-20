@@ -1,0 +1,69 @@
+\section{STL Cheatsheet}
+\subsection{Comparators \& Priority Queue + Set}
+\begin{lstlisting}[style=colorcpp]
+// Lambda Sort (Asc second, Desc first)
+sort(all(v), [](auto& a, auto& b) {
+    if (a.second != b.second)
+        return a.second < b.second;
+    return a.first > b.first;
+});
+// Min-Heap PQ
+priority_queue<ll, vector<ll>, 
+    greater<ll>> pq_min;
+// Custom Comparator for PQ / Set
+// Replace array<int, 2> -> int/pll
+auto cmp = [](const array<int, 2>& a, const array<int, 2>& b) {
+    return a[1] > b[1]; // Min-PQ | Desc-Set
+};
+priority_queue<array<int, 2>, 
+    vector<array<int, 2>>, decltype(cmp)> pq(cmp);
+set<array<int, 2>, decltype(cmp)> st(cmp);
+\end{lstlisting}
+
+\subsection{Deque}
+\begin{lstlisting}[style=colorcpp]
+deque<int> dq;
+dq.push_back(x);  dq.push_front(x);
+dq.pop_back();    dq.pop_front();
+dq.front();       dq.back();
+dq[i]; // O(1) random access
+dq.insert(dq.begin() + i, val);
+dq.erase(dq.begin() + i);
+dq.erase(dq.begin()+l, dq.begin()+r);
+dq.clear();       dq.size();
+\end{lstlisting}
+
+\subsection{STL Functions}
+\begin{lstlisting}[style=colorcpp]
+// Coordinate Compression
+sort(all(v));
+v.erase(unique(all(v)), v.end());
+lower_bound(all(v), x)-v.begin(); // id
+// Binary Search & Bounds
+bool ok = binary_search(all(v), x);
+auto it1 = lower_bound(all(v), x); // >=x
+auto it2 = upper_bound(all(v), x); // > x
+// Permutations & Rearrangement
+nth_element(v.begin(), v.begin()+k, v.end()); // O(N)
+// both left and right rotate
+rotate(v.begin(),v.begin()+k,v.end());
+rotate(v.begin(),v.end()-1,v.end());
+auto [mn, mx] = minmax_element(all(v));
+do {
+    // process v (MUST sort v first!)
+} while (next_permutation(all(v)));
+\end{lstlisting}
+
+\subsection{Numeric \& Array Tricks}
+\begin{lstlisting}[style=colorcpp]
+iota(all(v), 0); // fills 0, 1, 2...
+ll sum = accumulate(all(v), 0LL);
+// Prefix Sums & Adjacent Differences
+vector<ll> dp(n);
+partial_sum(all(v),dp.begin());
+adjacent_difference(all(v),dp.begin());
+// Fast 2D fill & non-zero memset
+fill(&dp[0][0], &dp[0][0] + N*M, INF);
+memset(d, 0x3f, sizeof(d)); // ~1e9
+memset(d, 0xc0, sizeof(d)); // ~-1e9
+\end{lstlisting}

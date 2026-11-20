@@ -1,0 +1,62 @@
+\documentclass[10pt, a4paper]{article}
+
+% ── Settings ──────────────────────────────────
+\input{settings/variables}
+\input{settings/packages}
+\input{settings/macros}
+\input{settings/page_style}
+
+% ── Cover Page ──────────────────────────────────
+\begin{document}
+\vspace*{\fill}
+\thispagestyle{empty}
+\begin{center}
+    \begin{center}
+     \includegraphics[scale=.5]{images/gub_new_logo.png}\\
+    \end{center}
+  \LARGE{\textbf{\UniversityName}} \\
+  \vspace{4cm}
+  \Huge{\textbf{\TeamName}} \\
+  \vspace{1cm}
+  \LARGE{
+    \MemberOne \\
+    \MemberTwo \\
+    \MemberThree \\
+  }
+  \vspace{4cm}
+  \normalsize \today
+\end{center}
+\vspace*{\fill}
+
+\newpage
+% ==== TABLE OF CONTENTS ====
+\begin{multicols*}{4}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+\end{multicols*}
+
+% ==== MAIN BODY ====
+\begin{multicols*}{4}
+    \input{sections/1_template}
+    \input{sections/2_bit_technique}
+    \input{sections/3_stl_cheatshet}
+    \input{sections/4_string_utility}
+    \input{sections/5_geometry}
+    \input{sections/6_sequence_series}
+    \input{sections/7_combinatorics}
+    \input{sections/8_probability_expected_value}
+    \input{sections/9_fibonacci_number}
+    \input{sections/10_calender_day}
+    % \input{sections/11_modular_arithmetic} % it merged with number theory
+    \input{sections/12_number_theory}
+    \input{sections/13_graph}
+    Found it \input{sections/14_datastructure}
+    \input{sections/15_dp}
+    \input{sections/16_string_algorithm}
+    \input{sections/17_game_theory}
+    \input{sections/18_testing}
+    
+\end{multicols*}
+
+\end{document}

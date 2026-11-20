@@ -1,0 +1,618 @@
+\section{Geometry}
+\subsection{2D Shapes}
+\subsubsection{Triangle}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Perimeter and Semiperimeter:}
+  \begin{align*}
+    P &= a + b + c, \quad s = \frac{a + b + c}{2}
+  \end{align*}
+
+  \textbf{Perimeter and Semiperimeter:}
+\begin{align*}
+  P &= a + b + c, \quad s = \frac{a + b + c}{2}
+\end{align*}
+
+To find the lengths of the sides \(a\), \(b\), and \(c\) of the triangle, given the coordinates of the vertices \(A(x_1, y_1)\), \(B(x_2, y_2)\), and \(C(x_3, y_3)\), we use the distance formula between two points \((x_1, y_1)\) and \((x_2, y_2)\):
+
+\[
+d = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
+\]
+
+  \item \small \textbf{Area using Heron’s formula:}
+  \begin{align*}
+    A = \sqrt{s(s - a)(s - b)(s - c)}
+  \end{align*}
+
+  \item \small \textbf{Area using two sides and the included angle:}
+  \begin{align*}
+    A = \frac{1}{2}ab \sin \theta
+  \end{align*}
+
+  \item \small \textbf{Right triangle:}
+  \begin{align*}
+    A = \frac{1}{2} b h, \quad
+    c^2 = a^2 + b^2 \ \text{[Pythagorean Theorem]}
+  \end{align*}
+
+  \item \small \textbf{Equilateral triangle (side = \( a \)):}
+  \begin{align*}
+    \text{Height} &= \frac{\sqrt{3}}{2}a, \quad
+    A = \frac{\sqrt{3}}{4}a^2
+  \end{align*}
+
+  \item \small \textbf{Isosceles triangle (equal sides = \( a \), base = \( b \)):}
+  \begin{align*}
+    \text{Height} &= \frac{\sqrt{4a^2 - b^2}}{2}, \quad
+    A = \frac{b}{4} \sqrt{4a^2 - b^2}
+  \end{align*}
+
+  \item \small \textbf{Coordinate Geometry Formulas:}
+  \begin{align*}
+    &A = \frac{1}{2} \left| x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2) \right| \\
+    &\text{Centroid} = \left(\frac{x_1 + x_2 + x_3}{3}, \frac{y_1 + y_2 + y_3}{3}\right)
+  \end{align*}
+
+\item \small \textbf{Circumcenter of a Triangle:}
+
+\[
+\begin{aligned}
+D &= 2\bigl( x_1(y_2-y_3) + x_2(y_3-y_1) + x_3(y_1-y_2) \bigr) \\[2mm]
+U_x &= \frac{ (x_1^2+y_1^2)(y_2-y_3) + (x_2^2+y_2^2)(y_3-y_1) }{D} \\ 
+     &\quad + \frac{ (x_3^2+y_3^2)(y_1-y_2) }{D} \\[1mm]
+U_y &= \frac{ (x_1^2+y_1^2)(x_3-x_2) + (x_2^2+y_2^2)(x_1-x_3) }{D} \\ 
+     &\quad + \frac{ (x_3^2+y_3^2)(x_2-x_1) }{D}
+\end{aligned}
+\]
+
+\[
+\text{Circumcenter} = (U_x, U_y)
+\]
+    
+
+  \item \small \textbf{Triangle Radii:}
+  \begin{align*}
+    \text{Inradius} &= \frac{A(area)}{s}, \quad
+    \text{Circumradius} = \frac{abc}{4A}
+  \end{align*}
+
+  \item \small \textbf{Miscellaneous:}
+  \begin{align*}
+    &\text{Altitude (the perpendicular line segment from a}\\
+        &\quad \quad \quad\text{vertex to the opposite side)} = \frac{2A}{\text{base}} \\
+    &\text{Equilateral triangle side from height } h: \\& \quad \quad \quad \quad a = \frac{2h}{\sqrt{3}} \\
+    &\text{If two sides } x \text{ and angle } 120^\circ: \ \text{3rd side} = \sqrt{3}  x
+  \end{align*}
+\end{itemize}
+
+\subsubsection{Quadrilateral}
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \item \small {\textbf{General Quadrilateral:}}
+  \begin{align*}
+    \text{Area} &= 2 \cdot \text{TriangleArea}
+  \end{align*}
+  
+  \item \small {\textbf{Rectangle:}}
+  \begin{align*}
+    \text{Perimeter} &= 2(l + w) ,\quad
+    \text{Length} = \frac{P}{2} - w \\
+    \text{Width} &= \frac{P}{2} - l ,\quad
+    \text{Area} = l \cdot w
+  \end{align*}
+
+  \item \small {\textbf{Parallelogram:}}
+  \begin{align*}
+    &\text{Perimeter} = 2(\text{length} + \text{base}) ,\\
+    &\text{Area} = \text{base} \cdot \text{height}
+  \end{align*}
+
+  \item \small {\textbf{Square:}}
+  \begin{align*}
+    \text{Perimeter} &= 4a ,\quad
+    \text{Area} = a^2 ,\quad
+    \text{Diagonal} = \sqrt{2}a
+  \end{align*}
+
+  \item \small {\textbf{Rhombus:}}
+  \begin{align*}
+    \text{Perimeter} &= 4a ,\quad
+    \text{Area} = \frac{d_1 \cdot d_2}{2}
+  \end{align*}
+
+  \item \small {\textbf{Trapezium:}}
+  \begin{align*}
+    \text{Perimeter} &= a + b + c + d ,\quad
+    \text{Area} = \frac{(a + b) \cdot h}{2}
+  \end{align*}
+
+\end{itemize}
+
+
+\subsubsection{Circle}
+
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \item \small {\textbf{Circle (General Equation):}}
+  \begin{align*}
+  (x - a)^2 + (y - b)^2 = r^2 \ [(a,b)\ center\ point]\\
+    S = x^2 + y^2 + 2gx + 2fy + c = 0 \\
+    \text{Center} = (-g, -f) ,\quad
+    \text{Radius} = \sqrt{g^2 + f^2 - c} \\
+    \text{X part} = 2\sqrt{g^2 - c} ,\quad
+    \text{Y part} = 2\sqrt{f^2 - c}
+  \end{align*}
+  
+%   \item \small {\textbf{Circle:}}
+%   \begin{align*}
+%     \text{Circumference} &= 2\pi r ,\quad
+%     \text{Area} = \pi r^2 \\
+%     \text{1 Radian} &= \frac{180}{\pi} \text{ degree} \\
+%     \text{Sector Area} &= \frac{\theta}{360} \cdot \pi r^2 ,\quad \text{[If } \theta \text{ in degree]} \\
+%     \text{Sector Area} &= \frac{1}{2} \cdot r^2 \theta ,\quad \text{[If } \theta \text{ in radian]} \\
+%     \text{Arc Length} &= \frac{\theta}{360} \cdot 2\pi r ,\quad \text{[If } \theta \text{ in degree]} \\
+%     \text{Arc Length} &= r \theta ,\quad \text{[If } \theta \text{ in radian]}
+%   \end{align*}
+\end{itemize}
+
+% Block 1: Fundamentals & Conversions
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Circle Fundamentals \& Conversions:}
+  \begin{align*}
+    \text{Circumference} &= 2\pi r \\
+    \text{Area} &= \pi r^2 \\
+    \theta_{\text{rad}} &= \theta_{\text{deg}} \times \frac{\pi}{180^\circ} \\
+    1 \text{ Radian} &= \frac{180^\circ}{\pi} \text{ degrees}
+  \end{align*}
+\end{itemize}
+
+% Block 2: Arc Length
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Arc Length ($s$):}
+  \begin{align*}
+    s &= \frac{\theta}{360^\circ} \cdot 2\pi r \quad [\theta \text{ in deg}] \\
+    s &= r \theta \quad [\theta \text{ in rad}]
+  \end{align*}
+\end{itemize}
+
+% Block 3: Sector Area
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Sector Area ($A$):}
+  \begin{align*}
+    A &= \frac{\theta}{360^\circ} \cdot \pi r^2 \quad [\theta \text{ in deg}] \\
+    A &= \frac{1}{2} r^2 \theta \quad [\theta \text{ in rad}]
+  \end{align*}
+\end{itemize}
+
+% Block 4: Chord Length
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Circle \& Chord Length ($c$):}
+  \begin{align*}
+    c &= 2R \sin\left(\frac{\theta}{2}\right) \text{(given angle $\theta$ in radians)} \\
+    c &= 2\sqrt{R^2 - d^2} \text{(dist. $d$ from center, $d \le R$)}
+  \end{align*}
+\end{itemize}
+
+\subsubsection{Ellipse}
+
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \item \small {\textbf{Ellipse:}}
+  \begin{align*}
+    \text{Perimeter (approx)} &= \pi(a + b) , \quad
+    \text{Area} = \pi a b
+  \end{align*}
+
+\end{itemize}
+
+\subsubsection{Hexagon}
+
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \item \small {\textbf{Regular Hexagon (6 equal sides):}}
+  \begin{align*}
+    &\text{Perimeter} = 6a ,\\
+    &\text{Area} = 6 \cdot \text{EquilateralTriangleArea} \\
+    & \text{Area (general)} = \frac{na^2 \cot\left(\frac{180}{n}\right)}{4}
+  \end{align*}
+
+\end{itemize}
+
+
+\subsection{3D Shapes}
+
+\begin{itemize}[left=0pt, itemsep=0pt]
+
+  \item \small {\textbf{Cuboid (Rectangle box):}} 
+  \begin{align*}
+    \text{Diagonal} &= \sqrt{a^2 + b^2 + c^2} \\
+    \text{Total Surface Area (TSA)} &= 2(ab + bc + ca) \\
+    \text{Lateral Surface Area (LSA)} &= 2h(l + b) \\
+    \text{Volume} &= abc
+  \end{align*}
+
+  \item \small {\textbf{Cube (Square box):}}
+  \begin{align*}
+    \text{Volume} &= a^3 ,\quad
+    \text{LSA} = 4a^2 ,\quad
+    \text{TSA} = 6a^2
+  \end{align*}
+
+  \item \small {\textbf{Sphere (3D Circle):}}
+  \begin{align*}
+    \text{Volume} = \frac{4}{3}\pi r^3 ,\quad
+    \text{LSA} = 4\pi r^2 ,\quad
+    \text{TSA} = 4\pi r^2
+  \end{align*}
+
+  \item \small {\textbf{Hemisphere (half of a sphere):}}
+  \begin{align*}
+    \text{Volume} = \frac{2}{3}\pi r^3 ,\quad
+    \text{LSA} = 2\pi r^2 ,\quad
+    \text{TSA} = 3\pi r^2
+  \end{align*}
+
+  \item \small {\textbf{Cylinder:}}
+  \begin{align*}
+    \text{Volume} = \pi r^2 h ,\quad
+    \text{LSA} = 2\pi r h ,\\
+    \text{TSA} = 2\pi r (r + h)
+  \end{align*}
+
+  \item \small {\textbf{Cone:}}
+  \begin{align*}
+    \text{Volume} = \frac{1}{3}\pi r^2 h ,\quad
+    \text{LSA} = \pi r l ,\\
+    \text{TSA} = \pi r (r + l)
+  \end{align*}
+
+\end{itemize}
+
+\subsubsection{Prism}
+
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Triangular Prism Volume:}
+  \begin{align*}
+    \text{Volume} &= \text{Area of triangle} \times \text{Height} \\
+    &= \left(\frac{1}{2} \times \text{base} \times \text{height}\right) \times \text{Height}
+  \end{align*}
+  where base = length of triangle base, height = height of triangle, Height = height of prism.
+
+  \item \small \textbf{Surface Area of Triangular Prism:}
+  \begin{align*}
+    \text{Surface Area} = 2 \times \text{Area} + \text{Perimeter} \times \text{Height}
+  \end{align*}
+\end{itemize}
+
+
+\subsection{Polygon}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Interior and Exterior Angles (for an \( n \)-sided polygon):}
+  \begin{align*}
+    \text{Sum of interior angles} &= (n - 2) \times 180^\circ \\
+    \text{Each interior angle (regular)} &= \frac{(n - 2) \times 180^\circ}{n} \\
+    \text{Each exterior angle (regular)} &= \frac{360^\circ}{n}
+  \end{align*}
+
+  \item \small \textbf{Perimeter:}
+  \begin{align*}
+    \text{Perimeter of a regular polygon} &= n \times s
+  \end{align*}
+
+  \item \small \textbf{Area of a Regular Polygon:}
+  \begin{align*}
+    A &= \frac{n \times s^2}{4 \tan\left(\frac{\pi}{n}\right)} \\
+    A &= \frac{1}{2} \times \text{Perimeter} \times a
+  \end{align*}
+
+  \item \small \textbf{Number of Diagonals:}
+  \begin{align*}
+    D &= \frac{n(n - 3)}{2}
+  \end{align*}
+
+  \item \small \textbf{Apothem:} (The perpendicular distance from the center to a side in a regular polygon)
+    \begin{align*}
+      a &= \frac{s}{2 \tan\left(\frac{\pi}{n}\right)} \quad \text{[using side length]} \\
+      a &= R \cos\left(\frac{\pi}{n}\right) \quad \text{[using radius]}
+    \end{align*}
+
+  \item \small \textbf{Polygon Area (Shoelace Formula):} \\
+  Given polygon vertices \(\{p_i\}\),  
+  \vspace{-1em}
+  \begin{align*}
+    \text{Area} = \frac{1}{2} \left| \sum_{i=0}^{n-1} (x_i y_{i+1} - x_{i+1} y_i) \right|
+  \end{align*}
+    
+    % \item \small \textbf{Pick's Theorem: (Latice Point)}
+    % \begin{align*}
+    %   \text{Area} &= \text{Interior} + \frac{\text{Boundary}}{2} - 1 \\
+    %   \text{Interior} &= \text{Area} - \frac{\text{Boundary}}{2} + 1 \\
+    %   2 \times \text{Interior} &= 2 \times \text{Area} - \text{Boundary} + 2
+    % \end{align*}
+
+    \item \small \textbf{Pick's Theorem (Lattice Points):} \\
+$A = I + \frac{B}{2} - 1 \iff 2A = 2I + B - 2$ \\
+$I = \frac{2A - B + 2}{2}, \quad B = 2A - 2I + 2$ \\
+{\footnotesize ($A$: Area, $I$: Interior, $B$: Boundary $= \sum \gcd(|\Delta x|, |\Delta y|)$, $j = (i+1)\bmod n$, $\Delta x = |x_i - x_j|$, $\Delta y = |y_i - y_j|$.)}
+
+  \item \small \textbf{Polygon Perimeter:}
+  \begin{align*}
+    \text{Perimeter} = \sum_{i=0}^{n-1} \sqrt{(x_{i+1} - x_i)^2 + (y_{i+1} - y_i)^2}
+  \end{align*}
+
+  \item \small \textbf{Centroid of Simple Polygon:}
+  \begin{align*}
+    C_x &= \frac{1}{6A} \sum_{i=0}^{n-1} (x_i + x_{i+1})(x_i y_{i+1} - x_{i+1} y_i) \\
+    C_y &= \frac{1}{6A} \sum_{i=0}^{n-1} (y_i + y_{i+1})(x_i y_{i+1} - x_{i+1} y_i)
+  \end{align*}
+  where \(A\) is the polygon area using the Shoelace Formula.
+
+  \item \small \textbf{Convex Hull:}  
+  Use algorithms like \textit{Graham Scan} or \textit{Monotone Chain} to find the smallest convex polygon enclosing a set of points.
+\end{itemize}
+
+\vspace{0.5em}
+\subsubsection{Lines}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \small \textbf{Line Equations:}
+\vspace{-0.5em}
+  \begin{align*}
+    & y = mx + c \quad \text{(Straight line)} \\
+    & \text{Slope: } m = \frac{y_2 - y_1}{x_2 - x_1} \\
+    & m = \tan \theta \quad \text{(Slope in terms of angle)} \\
+    & m_1 \times m_2 = -1 \quad \text{(Perpendicular lines)} \\
+    & m = \infty \quad \text{(Vertical line)} \\
+    & m = 0 \quad \text{(Horizontal line)}
+  \end{align*}
+
+\item \small \textbf{Distance From Point to Line(ax + bx + c = 0):}
+\vspace{-0.5em}
+\begin{align*}
+    & d = \frac{|a x_1 + b y_1 + c|}{\sqrt{a^2 + b^2}} \quad \text{(Perpendicular distance)} \\
+    & d_{\text{signed}} = \frac{a x_1 + b y_1 + c}{\sqrt{a^2 + b^2}} \quad \text{(Signed distance)} 
+\end{align*}
+
+\item \small \textbf{Distance From a Point to a Line (Two-Point Form):}
+\vspace{-0.5em}
+\begin{align*}
+    & d = 
+    \frac{
+    \left| (x_2 - x_1)(y_1 - y_0)
+         - (x_1 - x_0)(y_2 - y_1) \right|
+    }{
+    \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}
+    } 
+    \\
+    & d = 
+    \frac{
+    \left| (P_2 - P_1) \times (P - P_1) \right|
+    }{
+    \left| P_2 - P_1 \right|
+    }
+    \quad \text{(Vector form)}
+\end{align*}
+
+
+  \item \small \textbf{Intersection Ratio:} \\
+  A point dividing segment between \((x_1, y_1)\) and \((x_2, y_2)\) in ratio \(m_1 : m_2\):
+\vspace{-1.5em}
+  
+  \begin{align*}
+    x = \frac{m_1 x_2 + m_2 x_1}{m_1 + m_2}, \quad
+    y = \frac{m_1 y_2 + m_2 y_1}{m_1 + m_2}
+  \end{align*}
+
+  \item \small \textbf{Parallel and Perpendicular Lines:}
+  \begin{itemize}[left=10pt]
+    \item \textbf{Parallel line}: change \(c\) to another constant \(k\) in \(y = mx + c\)
+    \item \textbf{Perpendicular line}: swap coefficients and change sign in line form \
+\vspace{-1.2em}
+  \begin{align*}
+      ax + by + c = 0 \quad \Rightarrow \quad bx - ay + k = 0
+    \end{align*}
+  \end{itemize}
+
+  \item \small \textbf{Quadrant-based Angle \(\theta\) for point \(P(x,y)\):}
+\vspace{-1.2em}
+  \begin{align*}
+  \theta = 
+  \begin{cases}
+    \tan^{-1}(\frac{y}{x}), & \text{if } x>0, y>0 \text{ (1st quad)} \\
+    \pi - \tan^{-1}(|\frac{y}{x}|), & \text{if } x<0, y>0 \text{ (2nd quad)} \\
+    \pi + \tan^{-1}(|\frac{y}{x}|), & \text{if } x<0, y<0 \text{ (3rd quad)} \\
+    2\pi - \tan^{-1}(|\frac{y}{x}|), & \text{if } x>0, y<0 \text{ (4th quad)}
+  \end{cases}
+  \end{align*}
+  
+
+  \item \small \textbf{Cartesian and Polar Coordinates:}
+\vspace{-.5em}
+  \begin{align*}
+    x = r \cos \theta,
+    y = r \sin \theta,\
+    r = \sqrt{x^2 + y^2}, \\
+    \theta = \tan^{-1}\left(\frac{y}{x}\right)
+  \end{align*}
+
+\end{itemize}
+
+
+
+\subsection{Vectors}
+% \vspace{-2em}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \item \textbf{Dot Product:}  
+  For two vectors \(\mathbf{a} = (a_x, a_y, a_z)\) and \(\mathbf{b} = (b_x, b_y, b_z)\), 
+  the dot product gives a scalar representing how much \(\mathbf{a}\) aligns with \(\mathbf{b}\):
+  \vspace{-1em}
+  \begin{align*}
+    \mathbf{a} \cdot \mathbf{b} = a_x b_x + a_y b_y + a_z b_z
+  \end{align*}
+  
+  \textit{Use:} Calculate angle between vectors or check orthogonality (\(\mathbf{a} \cdot \mathbf{b} = 0\)).
+
+  \item \textbf{Cross Product:}  
+  The cross product produces a vector perpendicular to both \(\mathbf{a}\) and \(\mathbf{b}\):
+  \[
+    \mathbf{a} \times \mathbf{b} = \big( a_y b_z - a_z b_y,\quad a_z b_x - a_x b_z,\quad a_x b_y - a_y b_x \big)
+  \]  
+    \textbf{Uses:}
+    \textit{Area of Parallelogram:}  
+    Given two vectors \(\mathbf{a} = (a_x, a_y)\) and \(\mathbf{b} = (b_x, b_y)\), the area of the parallelogram they form is the absolute value of the cross product:
+    \[
+    \text{Area} = \left| \mathbf{a} \times \mathbf{b} \right| = |a_x b_y - a_y b_x|
+    \]
+    In 3D, the area is the magnitude of the cross product vector:
+    \begin{align*}
+    & \text{Area} = \| \mathbf{a} \times \mathbf{b} \| \\ 
+    &=\sqrt{
+    \begin{aligned}
+      (a_y b_z - a_z b_y)^2 
+      + (a_z b_x - a_x b_z)^2 \\
+      + (a_x b_y - a_y b_x)^2
+    \end{aligned}
+    }     
+    \end{align*}
+    This value represents the parallelogram's area formed by \(\mathbf{a}\) and \(\mathbf{b}\).
+    \\
+    
+    \textit{Orientation:}  
+    
+    Find the normal vector and calculate the area of the parallelogram formed by \(\mathbf{a}\) and \(\mathbf{b}\).  
+    To determine the orientation of three points \(A, B, C\), compute the cross product of vectors \(\overrightarrow{AB}\) and \(\overrightarrow{AC}\):
+    \[
+    \overrightarrow{AB} = \langle x_2 - x_1,\ y_2 - y_1,\ z_2 - z_1 \rangle
+    \]
+    \vspace{-1em}
+    \begin{align*}
+        \text{orientation} = (\overrightarrow{AB}) \times (\overrightarrow{AC})
+    \end{align*}
+    
+    - If \(\text{orientation} > 0\), points are arranged counterclockwise. \\
+    - If \(\text{orientation} < 0\), points are arranged clockwise. \\
+    - If \(\text{orientation} = 0\), points are collinear.
+    
+    Essential for convex hull construction, polygon validation, and line intersection detection.
+
+
+  \item \textbf{Projection:}  
+  Projection of vector \(\mathbf{A}\) on \(\mathbf{B}\) finds the component of \(\mathbf{A}\) in the direction of \(\mathbf{B}\):
+  \[
+    \text{scalar} = \frac{\mathbf{A} \cdot \mathbf{B}}{\mathbf{B} \cdot \mathbf{B}}, \quad
+    \mathbf{C} = \text{scalar} \times \mathbf{B}
+  \]
+  where \(0 \leq \text{scalar} \leq 1\) if \(\mathbf{C}\) lies between \(\mathbf{0}\) and \(\mathbf{B}\).  
+  \textit{Use:} Find shadow or component of a vector along another vector.
+\end{itemize}
+
+\subsection{Point Input Template}
+\begin{lstlisting}[style=colorcpp]
+struct Point {
+    ll x, y;
+    Point operator -(const Point &p) const {
+        return Point{x - p.x, y - p.y};
+    }
+    void operator -=(const Point &p) {
+        x -= p.x; y -= p.y;
+    }
+    ll operator *(const Point &p) const {
+        return x * p.y - y * p.x;
+    }
+    double norm() const {
+        return sqrt(x*x + y*y);
+    }
+    ll cross(const Point &b, const Point &c) const {
+        return (b - *this) * (c - *this);
+    }
+    ll dot(const Point &p) const {
+        return x * p.x + y * p.y;
+    }
+    ll dist2() const {
+        return x * x + y * y;
+    }
+    // P1 inside, a and b or not...
+    bool isInside (const Point &a, const Point &b) const {
+        return min(a.x, b.x) <= x && x <= max(a.x, b.x) &&
+       min(a.y, b.y) <= y && y <= max(a.y, b.y);
+    }
+    bool operator<(const Point &a) const {
+        return make_pair(x, y) < make_pair(a.x, a.y);
+    }
+    friend istream& operator>>(istream &is, Point &p) {
+        return is >> p.x >> p.y;
+    }
+    friend ostream& operator<<(ostream &os, const Point &p) {
+        os << p.x << " " << p.y;
+        return os;
+    }
+};
+inline int getOrientation(ll x) {
+    return ((x > 0) - (x < 0));
+}
+bool isIntersect(Point p1, Point p2, Point p3, Point p4) {
+    // First check Co-linear..
+    if ((p2 - p1) * (p4 - p3) == 0) {
+        if (p1.cross(p2, p3)) {
+            return 0; //No Intersect
+        }
+        // Check Box-Overlapping..
+        for (int rep = 0; rep < 2; ++rep) {
+            if ((max(p1.x, p2.x) < min(p3.x, p4.x)) || (max(p1.y, p2.y) < min(p3.y, p4.y))) {
+                return 0;//No Intersect
+            }
+            swap(p1, p3); swap(p2, p4);
+        }
+        return 1;
+    }
+    // now check side using sign..
+    for (int rep = 0; rep < 2; ++rep) {
+        int sign = getOrientation(p1.cross(p2, p3));
+        int sign2 = getOrientation(p1.cross(p2, p4));
+
+        if ((sign > 0 && sign2 > 0) || (sign < 0 && sign2 < 0)) {
+            return 0; // No Intersection..
+        }
+        swap(p1, p3); swap(p2, p4);
+    }
+    return 1; // Intersection..
+}
+// using....
+// Point p1, p2, p3, p4 or vector<Point> p(4)
+// p3.isInside(p1, p2), p4.isInside(p1, p2)
+// isIntersect(p1, p2, p3, p4)
+// p1.cross(p2, p3), p1->p2->p3
+// lld x = 1 / p1.norm();
+\end{lstlisting}
+
+
+
+\subsection{Convex Hull}
+\begin{lstlisting}[style=colorcpp]
+/*
+- Computes the Convex Hull of a set of 2D points using Graham's Scan.
+- Time: O(N*logN)
+*/
+void ConvexHull() {
+int n; cin >> n;
+vector<Point> p(n);
+for (auto &x : p) { cin >> x; }
+sort(all(p));
+vector<Point> hull;
+for (int rep = 0; rep < 2; ++rep) {
+    const int m = hull.size();
+    for (auto &c : p) {
+        while ((int) hull.size() - m > 1) {
+            Point a = hull.end()[-2];
+            Point b = hull.end()[-1];
+            int sign = getOrientation(a.cross(b, c));
+            if (sign <= 0) break; // good, or collinear
+            hull.pop_back();//remove b
+        }
+        hull.push_back(c);
+    }
+    hull.pop_back(); // end point count twice, so remove
+    reverse(all(p)); // calculate for down part
+}
+cout << hull.size() << "\n";
+for (auto &x : hull) cout<<x<<"\n";
+}
+\end{lstlisting}

@@ -1,0 +1,513 @@
+\section{String Algorithm}
+\subsection{KMP String Matching}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(N + M)
+ * lps[i] = longest proper prefix of s[0..i]
+ *          which is also a suffix.
+ */
+vector<int> LPS(string &s, int n) {
+  vector<int> ans(n, 0);
+  for (int i = 1; i < n; ++i) {
+    int g = ans[i - 1];
+    while (g && s[i] != s[g]) g = ans[g - 1];
+    ans[i] = g + (s[i] == s[g]);
+  }
+  return ans;
+}
+void KMP() {
+  string s, pat;
+  cin >> s >> pat;
+  s = pat + "$" + s;
+  int n = sz(s), m = sz(pat);
+  vector<int> ans = LPS(s, n);
+  for (int i = 0; i < sz(s); ++i) {
+    if (ans[i] == m)
+      cout << i - 2 * m << '\n';
+  }
+}
+\end{lstlisting}
+
+\subsection{Z-Function}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(N)
+ * z[i] = LCP length of s[i..] and s.
+ * z[0] = N or 0.
+ */
+vi Z(const string &s, int n) {
+  vi v(n); // v[0]=n, full str match
+  int L = -1, R = -1;
+  for(i, 1, n) {
+    v[i] = i >= R ? 0 : min(R - i, v[i-L]);
+    while (i + v[i] < n && s[i + v[i]] == s[v[i]]) {v[i] += 1;}
+    if (i + v[i] > R) {
+      L = i, R = i + v[i];
+    }
+  }
+  return v;
+}
+// Use: auto ans = Z(s, n);
+\end{lstlisting}
+
+\subsection{Manacher}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(N)
+ * p[0][i] = half len of longest even pal around i
+ * p[1][i] = half len of longest odd pal (floor)
+ */
+arr<vi, 2> manacher(string &s, int n) {
+  arr<vi, 2> p = {vi(n + 1), vi(n)};
+  for(z, 0, 2) {
+    for (int i = 0, lb = 0, rb = 0; i < n; ++i) {
+      int t = rb - i + !z;
+      if (i < rb) p[z][i] = min(t, p[z][lb + t]);
+      int L = i - p[z][i], R = i + p[z][i] - !z;
+      while (L >= 1 && R + 1 < n && s[L - 1] == s[R + 1]) {
+        p[z][i]++, L--, R++;
+      }
+      if (R > rb) lb = L, rb = R;
+    }
+  }
+  return p;
+}
+void Din() {
+  string s; cin >> s; int n = sz(s);
+  auto [even, odd] = manacher(s, n);
+  int len = 1, pos = 0;
+  for (int i = 0; i < n; ++i) {
+    if (even[i]) {
+      int curr_len = 2 * even[i];
+      if (curr_len > len) {
+        len = curr_len;
+        pos = i - even[i];
+      }
+    }
+    if (odd[i]) {
+      int curr_len = 2 * odd[i] + 1;
+      if (curr_len > len) {
+        len = curr_len;
+        pos = i - odd[i];
+      }
+    }
+  }
+  cout << s.substr(pos, len) << "\n";
+}
+\end{lstlisting}
+
+\subsection{Min-Rotation}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(N)
+ * Lexico. smallest rotation of s.
+ */
+int minRotation(string s, int n) {
+  int a = 0; s += s;
+  for(b, 0, n) for(k, 0, n) {
+    if (a + k == b || s[a + k] < s[b + k]) {b += max(0, k - 1); break;}
+    if (s[a + k] > s[b + k]) { a = b; break; }
+  }
+  return a;
+}
+// Usage: (n = original size)
+// int pos = minRotation(s, n);
+// s += s, s.substr(pos, n)
+\end{lstlisting}
+
+
+\subsection{String Hashing}\label{sec:shash}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Rolling Hash mod 2^64 - 1 (O(N) build, O(1) qry)
+ */
+typedef uint64_t ull;
+struct H {
+  ull x; H(ull x=0) : x(x) {}
+  H operator+(H o) const { return x + o.x + (x + o.x < x); }
+  H operator-(H o) const {return *this+~o.x;}
+  H operator*(H o) const { auto m = (__uint128_t)x * o.x;
+    return H((ull)m) + (ull)(m >> 64); }
+  ull get() const { return x + !~x; }
+  bool operator==(H o) const { return get() == o.get(); }
+  bool operator<(H o) const { return get() < o.get(); }
+};
+// 1e14+31, 1e15+37, 1e16+61
+static const H prime = (ll)1e11 + 3; // (order ~ 3e9; random also ok)
+struct HashInterval {
+  vector<H> hsh, pw;
+  HashInterval(string& s) : hsh(sz(s)+1), pw(hsh) {
+    pw[0] = 1;
+    for (int i = 0; i < sz(s); ++i) {
+      hsh[i+1]=hsh[i]*prime+s[i];
+      pw[i+1] = pw[i]*prime;
+    }
+  }
+  H qry(int a, int b) {// (exc, inc]
+    return hsh[b]-hsh[a]*pw[b-a];
+  }
+};
+vector<H> getHashes(string& s, int length) {
+  if (sz(s) < length) return {};
+  H h = 0, pw = 1;
+  for (int i = 0; i < length; ++i) {
+    h=h*prime+s[i], pw = pw*prime;
+  }
+  vector<H> ans = {h};
+  for (int i = length; i < sz(s); ++i) {
+    ans.push_back(h = h * prime + s[i] - pw * s[i - length]);
+  }
+  return ans;
+}
+H hashString(string& s) {
+  H h{}; for (char c : s) h = h*prime+c; return h;
+}
+// Usage:
+// HashInterval prefix(s);
+// reverse(all(s));
+// HashInterval suffix(s);
+// prefix.qry(L, R)
+// suffix.qry(N-R, N-L)
+// Prepend:  hsh = H(ch) * pw[len] + hsh
+// Append:   hsh = hsh * prime + ch
+// PopFront: hsh = hsh - H(ch) * pw[len-1]
+// PopBack:  (hsh - ch) * invPrime
+// H invPrime = binExp(prime, (1ULL<<63)-1);
+\end{lstlisting}
+
+
+\subsection[Requires String Hash struct H \& prime(Sec.~\ref{sec:shash})] {Dynamic String Hashing}
+\begin{lstlisting}[style=colorcpp]
+struct hashInterval {
+  struct Node {
+    H hsh = 0; int len = 0;
+  };
+  int n; vector<H> pw; vector<Node> sg;
+  hashInterval (string &s) {
+    n = sz(s); sg.resize(4*n+1);
+    pw.resize(n+1); pw[0] = 1;
+    for (int i = 1; i <= n; ++i)
+      pw[i] = pw[i-1] * prime;
+    for (int i = 1; i <= n; ++i)
+      upd(i, s[i-1], 1, n);
+  }
+  Node merge (const Node &a, const Node &b) {
+    Node temp;
+    temp.hsh = a.hsh * pw[b.len] + b.hsh;
+    temp.len = a.len + b.len;
+    return temp;
+  }
+  void upd (int idx, char val, int s, int e, int i = 1) {
+    if (s == e) {
+      sg[i] = {val, 1}; return;
+    }
+    int mid = (s + e) / 2;
+    if (idx <= mid)
+      upd(idx, val, s, mid, 2*i);
+    else
+      upd(idx, val, mid+1, e, 2*i+1);
+    sg[i] = merge(sg[2*i], sg[2*i+1]);
+  }
+  Node qry (int lb, int rb, int s, int e, int i = 1) {
+    if (s>rb || e<lb) return{0, 0};
+    if (s>=lb && e<=rb) return sg[i];
+    int mid = (s + e) / 2;
+    return merge(qry(lb, rb, s, mid, 2*i), qry(lb, rb, mid+1, e, 2*i+1));
+  }
+};
+// Usage:
+// hashInterval prefix(s);
+// reverse(all(s));
+// hashInterval suffix(s);
+// prefix.upd(idx, ch, 1, n);
+// suffix.upd(n-idx+1, ch, 1, n);
+// H hsh1 = prefix.qry(lb, rb, 1, n).hsh;
+// H hsh2 = suffix.qry(n-rb+1, n-lb+1, 1, n).hsh;
+
+
+\end{lstlisting}
+
+
+\subsection{Trie}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(|word|) per operation.
+ * - cntEqual(s): exact occurrences of word
+ * - cntPrefix(s): words starting with prefix
+ */
+struct Trie {
+  enum {alpha = 26, first = 'a'};
+  struct Node {
+    int nxt[alpha], end=0, prefix=0;
+  };
+  vector<Node> t;
+  Trie() {
+    t.emplace_back();
+    memset(t[0].nxt, -1, sizeof(t[0].nxt));
+  }
+  int newNode() {
+    t.emplace_back();
+    memset(t.back().nxt, -1, sizeof(t.back().nxt));
+    return (int)t.size() - 1;
+  }
+  void insert(const string &s) {
+    int cur = 0;
+    for (char c : s) {
+      int x = c - first;
+      if (t[cur].nxt[x] == -1) {
+        int indx = newNode();
+        t[cur].nxt[x] = indx;
+      }
+      cur = t[cur].nxt[x];
+      t[cur].prefix++;
+    }
+    t[cur].end++;
+  }
+  void erase(const string &s) {
+    int cur = 0;
+    vector<int> path = {0};
+    for (char c : s) {
+      int x = c - first;
+      if (t[cur].nxt[x] == -1) return;
+      cur = t[cur].nxt[x];
+      path.push_back(cur);
+    }
+    if (t[cur].end == 0) return;
+    t[cur].end--;
+    for (int i = 1; i < (int)path.size(); i++) t[path[i]].prefix--;
+  }
+  int cntEqual(const string &s) {
+    int cur = 0;
+    for (char c : s) {
+      int x = c - first;
+      if (t[cur].nxt[x] == -1) return 0;
+      cur = t[cur].nxt[x];
+    }
+    return t[cur].end;
+  }
+  int cntPrefix(const string &s) {
+    int cur = 0;
+    for (char c : s) {
+      int x = c - first;
+      if (t[cur].nxt[x] == -1) return 0;
+      cur = t[cur].nxt[x];
+    }
+    return t[cur].prefix;
+  }
+};
+// Usage: Trie t;
+// t.cntEqual(pat), t.cntPrefix(pat)
+\end{lstlisting}
+
+
+
+
+\subsection{AhoCorasick}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(|text| + sum(|pat|))
+ * - getCnt: count occurrences of each pattern
+ * - findAll: starting indices of all matches
+ * - find: longest match ending at each pos
+ * - nmatches: total matches of all patterns
+ */
+struct AhoCorasick {
+  enum {alpha = 26, first = 'a'}; // change this!
+  struct Node {
+    // (nmatches is optional)
+    int back, next[alpha], start = -1, end = -1, nmatches = 0;
+    Node(int v) { memset(next, v, sizeof(next)); }
+  };
+  vector<Node> N;
+  vector<int> backp, bfsOrd, patNode;
+  void insert(string& s, int j) {
+    assert(!s.empty());
+    int n = 0;
+    for (char c : s) {
+      int& m = N[n].next[c - first];
+      if (m == -1) { n = m = sz(N); N.emplace_back(-1); }
+      else n = m;
+    }
+    if (N[n].end == -1) N[n].start = j;
+    backp.push_back(N[n].end);
+    N[n].end = j;
+    N[n].nmatches++;
+    patNode.push_back(n);
+  }
+  AhoCorasick(vector<string>& pat) : N(1, -1) {
+    for (int i = 0; i < sz(pat); ++i) insert(pat[i], i);
+    N[0].back = sz(N);
+    N.emplace_back(0);
+    queue<int> q;
+    for (q.push(0);!q.empty();q.pop()){
+      int n = q.front(), prev = N[n].back;
+      bfsOrd.push_back(n);
+      for (int i = 0; i<alpha; ++i) {
+        int &ed = N[n].next[i], y = N[prev].next[i];
+        if (ed == -1) ed = y;
+        else {
+          N[ed].back = y;
+          (N[ed].end == -1 ? N[ed].end : backp[N[ed].start])
+            = N[y].end;
+          N[ed].nmatches += N[y].nmatches;
+          q.push(ed);
+        }
+      }
+    }
+  }
+  vector<int> find(string& s) {
+    int n = 0;
+    vector<int> ans; // ll count = 0;
+    for (char c : s) {
+      n = N[n].next[c - first];
+      ans.push_back(N[n].end);
+      // count += N[n].nmatches;
+    }
+    return ans;
+  }
+  vector<vector<int>> findAll(vector<string>& pat, string& s) {
+    vector<int> r = find(s);
+    vector<vector<int>> ans(sz(s));
+    for (int i = 0; i < sz(s); ++i) {
+      int ind = r[i];
+      while (ind != -1) {
+        ans[i - sz(pat[ind]) + 1].push_back(ind);
+        ind = backp[ind];
+      }
+    }
+    return ans;
+  }
+  vector<int>getCnt(int m, string& s) {
+    vector<int> nodeCnt(sz(N), 0);
+    int n = 0;
+    for (char c : s) {
+      n = N[n].next[c - first];
+      nodeCnt[n]++;
+    }
+    for (int i = sz(bfsOrd) - 1; i > 0; --i) {
+      int u = bfsOrd[i];
+      nodeCnt[N[u].back] += nodeCnt[u];
+    }
+    vector<int> ans(m, 0);
+    for (int i = 0; i < m; ++i) {
+      ans[i] = nodeCnt[patNode[i]];
+    }
+    return ans;
+  }
+};
+// Usage: pat = list of patterns
+// AhoCorasick aho(pat);
+// vector<int> cnt = aho.getCnt(sz(pat), text);
+// auto ans = aho.findAll(pat, text);
+\end{lstlisting}
+
+
+
+\subsection[Requires Sparse Table RMQ (Sec.~\ref{sec:rmq})] {Suffix Array}
+\begin{lstlisting}[style=colorcpp]
+/**
+ * Time: O(N log N) build, O(1) LCP qry (with RMQ)
+ * - Pattern count: getCnt(pat) via binary search
+ * - Longest repeated substr: max(lcp)
+ * - Distinct substr: n*(n+1)/2 - sum(lcp)
+ * - Distinct substr of len k: sum(max(0, k-lcp[i]))
+ * - LCS(s, t): SA on s+'$'+t, use getLCS(sz(s))
+ */
+struct suffixArray {// 0 based
+  string s; int n; vi idx, lcp, rank;
+  RMQ <int> rmq;
+  suffixArray(string _s, int lim = 256) {
+    s = _s; s.pb(0); n = sz(s);
+    int k = 0, a, b; rank = vi(all(s));
+    vi temp(n), cnt(max(n, lim));
+    idx = lcp = temp; iota(all(idx),0);
+    for (int j = 0, p = 0; p < n; j = max(1, j * 2), lim = p) {
+      p = j; iota(all(temp), n - j);
+      for(i, 0, n) {if (idx[i] >= j) {temp[p++]=idx[i]-j;}}
+      fill(all(cnt), 0);
+      for(i,0,n)cnt[rank[i]] += 1;
+      for(i,1,lim)cnt[i]+=cnt[i-1];
+      for (int i = n; i--;) {
+        idx[--cnt[rank[temp[i]]]] = temp[i];
+      }
+      swap(rank, temp); p = 1; rank[idx[0]] = 0;
+      for(i, 1, n) {
+        a = idx[i - 1]; b = idx[i];
+        if (temp[a] == temp[b] && temp[a + j] == temp[b + j]) {
+          rank[b] = p - 1;
+        }
+        else {rank[b] = p++;}
+      }
+    }
+    // Kasai's Algorithm
+    for (int i = 0, j = 0; i < n - 1; lcp[rank[i++]] = k) {
+      for (k && k--, j = idx[rank[i] - 1]; i + k < n && j + k < n && s[i + k] == s[j + k]; k++);
+    }
+    temp.clear();
+    for(i, 1, n) {temp.pb(lcp[i]);}
+    rmq = RMQ<int>(temp);
+  }
+  int getLCP(int i) {return lcp[i];}
+  int getLCP(int i, int j) {
+    if (i == j) return n - i - 1;
+    i = rank[i], j = rank[j];
+    if (i > j) swap(i, j);
+    j -= 1; // last lcp excluded..
+    return rmq.qry(i, j);
+  }
+  arr<int, 2> getLCS(int na) {// in a+b
+    int best = 0, pos = -1;
+    for (int i = 1; i < n; ++i) {
+      bool ok = idx[i-1] < na;
+      bool ok2 = idx[i] < na;
+      if (lcp[i]>best && ok != ok2) {
+        best=lcp[i]; pos=idx[i];
+      }
+    }
+    if (best == 0) return { -1, -1};
+    return {pos, best};
+  }
+  int getCnt(string &pat) {
+    int m = sz(pat), L = 0, R = n;
+    for (int k = 0; k < m; ++k) {
+      int lb = L, rb = R;
+      char ch = pat[k];
+      while (lb < rb) {
+        int mid = lb + (rb-lb)/2;
+        int pos = idx[mid] + k;
+        if (pos<n && s[pos] >= ch)
+          rb = mid;
+        else lb = mid + 1;
+      }
+      L = lb; lb = L, rb = R;
+      while (lb < rb) {
+        int mid = lb + (rb-lb)/2;
+        int pos = idx[mid] + k;
+        if (pos < n && s[pos] > ch)
+          rb = mid;
+        else lb = mid + 1;
+      }
+      R = lb;
+    }
+    return R - L;
+  }
+};
+// Usage: suffixArray t(s), t2(s+"$"+t)
+// auto [pos, len] = t.getLCS(sz(a))
+// t.getLCP(a, b), t.getCnt(pat)
+
+\end{lstlisting}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

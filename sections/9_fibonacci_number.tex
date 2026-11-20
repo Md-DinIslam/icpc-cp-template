@@ -1,0 +1,92 @@
+\section{Fibonacci Numbers}
+
+\subsection{Definition:}
+\vspace{-1.5em}
+\[
+F_1 = F_2 = 1, \quad F_{n+1} = F_n + F_{n-1}
+\]
+
+\subsection{Properties}
+\begin{itemize}[left=0pt, itemsep=0pt]
+    \item For a prime number \( p \), the Fibonacci number \( F_p \) satisfies:
+    \vspace{-1em}
+    \[
+    F_p \equiv \left(\frac{p}{5}\right) \pmod{p},
+    \]
+    where \(\left(\frac{p}{5}\right)\) is the \textbf{Legendre symbol}, which indicates whether 5 is a quadratic residue modulo \( p \).
+    
+    \item The greatest common divisor (GCD) of two Fibonacci numbers equals the Fibonacci number indexed by their GCD:
+    \vspace{-1em}
+    \[
+    \gcd(F_m, F_n) = F_{\gcd(m, n)}.
+    \]
+    
+    \item Consecutive and nearby Fibonacci numbers are coprime:
+    \vspace{-1em}
+    \begin{align*}
+        \gcd(F_n, F_{n+1}) = 1, \quad \gcd(F_n, F_{n+2}) = 1, \\ \gcd(F_{n+1}, F_{n+2}) = 1.
+    \end{align*}
+    
+    \item The Fibonacci sequence modulo \( n \) is periodic, known as the \textbf{Pisano period}. The period length satisfies:
+    \[
+    \text{period length} \leq 6n.
+    \]
+    This helps to efficiently compute large Fibonacci numbers modulo \( n \).
+    
+    \item A number \( n \) is Fibonacci if and only if either
+    \[
+    5n^2 + 4 \quad \text{or} \quad 5n^2 - 4 \quad
+    \text{(is a perfect square)}.
+    \]
+    
+    \item Every third Fibonacci number is even:
+    \[
+    F_{3k} \text{ is even.}
+    \]
+    More generally, every \( k \)-th Fibonacci number is divisible by \( F_k \):
+    \[
+    F_{k} \mid F_{m} \quad \text{if} \quad k \mid m.
+    \]
+\end{itemize}
+
+\subsection{Closed Form (Binet's Formula)}
+The \(n\)-th Fibonacci number can be calculated directly using the \textbf{closed-form expression}, known as Binet's formula:
+\[
+F_n = \frac{1}{\sqrt{5}} \left( \left( \frac{1 + \sqrt{5}}{2} \right)^n - \left( \frac{1 - \sqrt{5}}{2} \right)^n \right).
+\]
+\textit{Use:} This formula helps compute Fibonacci numbers in \(O(1)\) time without recursion or loops, useful when \(n\) is not too large (due to floating point precision).
+
+\vspace{0.5em}
+\subsection{Sum of the First $n$ Fibonacci Numbers}
+The sum of the first \(n\) Fibonacci numbers satisfies:
+\[
+\sum_{i=1}^n F_i = F_{n+2} - 1.
+\]
+
+\subsection{Log-factorial precompute}
+\paragraph{If answer fits within Integer:}
+Compute \(\log(n!)\) efficiently for many queries by precomputing prefix sums of logs:
+\[
+\log(n!)=\sum_{k=1}^n \log k,\qquad \log(0!)=0.
+\]
+
+\begin{lstlisting}[style=colorcpp]
+const int MAXN = 1000000;         
+vector<double> logFact(MAXN+1);
+void pre(int N){
+    logFact[0] = 0.0;
+    for(double i = 1; i <= N; ++i){
+        logFact[i] = logFact[i-1] + log(i);
+    }
+}
+// log(a*b) = log(a) + log(b)
+// log(a/b) = log(a) - log(b)
+// reverse = exp(i) or expl(i)
+
+\end{lstlisting}
+
+
+
+
+
+

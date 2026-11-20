@@ -1,0 +1,33 @@
+\section{Calendar Day}
+
+\subsection{Leap Year}
+\begin{itemize}[left=0pt, itemsep=0pt]
+  \fitem \texttt{year \% 400 == 0 or (year \% 4 == 0 \&\& year \% 100 != 0)}
+\end{itemize}
+
+\subsection{Zeller's Congruence (Day of Week)}
+Computes day of the week $h$ for date $(q, m, \text{year})$:
+\begin{itemize}[left=0pt, itemsep=1pt]
+  \fitem{Jan / Feb Adjustment (MUST do first):}
+  If $m \in \{1, 2\}$: set $m \leftarrow m + 12$ ($13=\text{Jan},\; 14=\text{Feb}$) and $\text{year} \leftarrow \text{year} - 1$.
+
+  \fitem{Variables:}
+  $q = \text{day}$, $k = \text{year} \bmod 100$, $j = \lfloor \text{year} / 100 \rfloor$.
+
+  \fitem{Gregorian Calendar (standard modern):}
+  \begin{align*}
+    h = \Big(&q + \lfloor\tfrac{13(m+1)}{5}\rfloor + k \\
+             &+ \lfloor\tfrac{k}{4}\rfloor + \lfloor\tfrac{j}{4}\rfloor - 2j\Big) \bmod 7
+  \end{align*}
+  {\footnotesize\textit{C++ tip: use $+5j$ instead of $-2j$ to avoid negative \texttt{\% 7}.}}
+
+  \fitem{Julian Calendar:}
+  \begin{align*}
+    h = \Big(&q + \lfloor\tfrac{13(m+1)}{5}\rfloor + k \\
+             &+ \lfloor\tfrac{k}{4}\rfloor + 5 - j\Big) \bmod 7
+  \end{align*}
+
+  \fitem{Output Mapping ($h$):}
+  $[0..6] = [\text{Sat}..\text{Fri}]$. \\
+  {\footnotesize\textit{Check:} 2026-01-01 $\to m=13,\text{yr}=2025 \Rightarrow h=5$ (Thu).}
+\end{itemize}

@@ -1,0 +1,51 @@
+% \section{String Utilities}
+% \subsection{Char Checks \& ASCII}
+% \begin{lstlisting}[style=colorcpp]
+% isalpha(c); // a-z or A-Z
+% isdigit(c); // 0-9
+% isalnum(c); // a-z, A-Z, or 0-9
+% islower(c); isupper(c); isspace(c);
+% c = tolower(c); c = toupper(c);
+% // Char <-> Int & Case Toggle
+% int d = c - '0'; char ch = d + '0';
+% int id = c - 'a'; // 0 to 25
+% c ^= 32; // toggle a <-> A
+% string s(n, 'a'); // "aaa...a"
+% \end{lstlisting}
+
+\subsection{String Manipulation}
+\begin{lstlisting}[style=colorcpp]
+transform(all(s),s.begin(), ::toupper);
+transform(all(s),s.begin(), ::tolower);
+// String <-> Number (stoll for 64-bit)
+ll x = stoll(s);     ld d = stold(s);
+ll b = stoll(s, 0, 2); // binary to dec
+string s = to_string(x);
+// Substring, Erase, Insert, Replace
+string sub = s.substr(pos, len);
+string suf = s.substr(pos); // to end
+s.erase(pos, len); // O(N) index erase
+s.insert(pos, "abc");
+s.replace(pos, len, "new_str");
+// Search & C++20 Prefix/Suffix Check
+if (s.find("ab") != string::npos) {}
+size_t p = s.find("ab", start_idx);
+size_t r = s.rfind("ab"); // last match
+bool ok1 = s.starts_with("pre");// C++20
+bool ok2 = s.ends_with("suf");// C++20
+\end{lstlisting}
+
+\subsection{IO \& Token Splitting}
+\begin{lstlisting}[style=colorcpp]
+// Read line after cin >> n
+string s;
+getline(cin >> ws, s);
+// Split by spaces
+stringstream ss(s);
+string tok;
+while (ss >> tok) v.push_back(tok);
+// Split by custom delimiter (e.g., ',')
+while (getline(ss, tok, ',')) {
+    v.push_back(tok);
+}
+\end{lstlisting}
