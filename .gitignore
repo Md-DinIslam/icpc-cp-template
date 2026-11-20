@@ -1,0 +1,33 @@
+# LaTeX auxiliary and temporary files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ind
+*.ilg
+
+# Root compiled PDF (Remove or comment this if you want to commit main.pdf)
+/main.pdf
+
+# Do NOT ignore images
+!images/*.pdf
+!images/*.png
+!images/*.jpg
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.antigravity/
