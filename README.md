@@ -27,7 +27,7 @@ A modular, multi-file LaTeX template for creating an ICPC / Competitive Programm
 
 ```text
 .
-├── main.tex             # Main entry point and document structure
+├── GreenEclipse.tex     # Main entry point and document structure (named after your team)
 ├── images/              # Team / University logos and diagrams
 ├── settings/            # LaTeX configurations and macros
 │   ├── packages.tex     # Imported LaTeX packages
@@ -51,19 +51,19 @@ A modular, multi-file LaTeX template for creating an ICPC / Competitive Programm
    \newcommand{\MemberThree}{Member 3}
    ```
 2. **Add or Reorder Sections:**
-   Add new `.tex` files in `sections/` and include them in [`main.tex`](file:///media/din/Programming2/Coding/C++/CP_Template_With_Multi_Files/main.tex) using `\input{sections/...}`.
+   Add new `.tex` files in `sections/` and include them in [`GreenEclipse.tex`](file:///media/din/Programming2/Coding/C++/CP_Template_With_Multi_Files/GreenEclipse.tex) using `\input{sections/...}`.
 
 ---
 
 ## 🚀 How to Build
 
-Compile using `pdflatex` or `latexmk`:
+Compile using `latexmk` or `pdflatex`:
 
 ```bash
 # Using latexmk (recommended)
-latexmk -pdf main.tex
+latexmk -pdf GreenEclipse.tex
 
 # Or using pdflatex (run twice for TOC updates)
-pdflatex main.tex
-pdflatex main.tex
+pdflatex GreenEclipse.tex
+pdflatex GreenEclipse.tex
 ```

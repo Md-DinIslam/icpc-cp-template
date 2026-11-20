@@ -18,8 +18,8 @@
 *.ind
 *.ilg
 
-# Root compiled PDF (Remove or comment this if you want to commit main.pdf)
-/main.pdf
+# Root compiled PDF
+/*.pdf
 
 # Do NOT ignore images
 !images/*.pdf
