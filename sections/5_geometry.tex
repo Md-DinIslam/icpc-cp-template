@@ -554,17 +554,14 @@ istream& operator>>(istream &i, P &p){return i >> p.x >> p.y;}
 ostream& operator<<(ostream &o, P p){return o << p.x << ' ' << p.y;}
 // p lies on segment ab (endpoints included)
 bool onSeg(P a, P b, P p) {
-  return a.cross(b,p) == 0 &&
-    min(a.x,b.x) <= p.x && p.x <= max(a.x,b.x) &&
-    min(a.y,b.y) <= p.y && p.y <= max(a.y,b.y);
+  return a.cross(b,p) == 0 && min(a.x,b.x) <= p.x && p.x <= max(a.x,b.x) && min(a.y,b.y) <= p.y && p.y <= max(a.y,b.y);
 }
 // segments ab and cd intersect (touching counts)
 bool segInter(P a, P b, P c, P d) {
   int d1 = sgn(a.cross(b,c)), d2 = sgn(a.cross(b,d));
   int d3 = sgn(c.cross(d,a)), d4 = sgn(c.cross(d,b));
   if (d1*d2 < 0 && d3*d4 < 0) return 1;// proper cross
-  return onSeg(a,b,c) || onSeg(a,b,d) ||
-         onSeg(c,d,a) || onSeg(c,d,b);// touch/overlap
+  return onSeg(a,b,c) || onSeg(a,b,d) || onSeg(c,d,a) || onSeg(c,d,b);// touch/overlap
 }
 // distance point p to segment ab
 ld distSeg(P a, P b, P p) {
@@ -670,40 +667,6 @@ ll closest2(vector<P> p) {
 // hull perimeter: sum of (h[i]-h[(i+1)%n]).dist()
 // all points inside polygon area: Pick's / shoelace
 \end{lstlisting}
-
-% \subsection{Code: Circle}
-% \begin{lstlisting}[style=colorcpp]
-% typedef pair<ld,ld> PD;
-% // circle(c,r) & line ax+by+c0=0 -> intersection points
-% vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
-%   ld n2 = a*a + b*b;
-%   ld k = (a*cx + b*cy + c0) / n2;
-%   ld fx = cx - a*k, fy = cy - b*k;   // foot of center
-%   ld h2 = r*r - k*k*n2;              // r^2 - dist^2
-%   vector<PD> res;
-%   if (h2 < -EPS) return res;         // no intersection
-%   ld t = sqrtl(max((ld)0, h2) / n2);
-%   res.push_back({fx - b*t, fy + a*t});
-%   if (h2 > EPS) res.push_back({fx + b*t, fy - a*t});
-%   return res;
-% }
-% // circle & circle -> intersection points
-% // (0 pts if apart / inside; ignores identical circles)
-% vector<PD> circleCircle(ld x1, ld y1, ld r1, ld x2, ld y2, ld r2) {
-%   ld d = hypotl(x2-x1, y2-y1);
-%   vector<PD> res;
-%   if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS)
-%     return res;
-%   ld a = (r1*r1 - r2*r2 + d*d) / (2*d);
-%   ld h = sqrtl(max((ld)0, r1*r1 - a*a));
-%   ld mx = x1 + a*(x2-x1)/d, my = y1 + a*(y2-y1)/d;
-%   res.push_back({mx + h*(y2-y1)/d, my - h*(x2-x1)/d});
-%   if (h > EPS)
-%     res.push_back({mx - h*(y2-y1)/d, my + h*(x2-x1)/d});
-%   return res;
-% }
-% \end{lstlisting}
-
 
 \subsection{Code: Circle}
 \noindent
