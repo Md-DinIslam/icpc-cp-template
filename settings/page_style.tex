@@ -17,12 +17,20 @@
 \allowdisplaybreaks
 \interdisplaylinepenalty=0
 
+% Allow column/page breaks immediately after section & subsection headers
+\makeatletter
+\let\old@afterheading\@afterheading
+\def\@afterheading{\old@afterheading\@nobreakfalse}
+\makeatother
+
 \setlist{
   labelsep=0pt,
   topsep=0pt,
   itemsep=0pt,
   partopsep=0pt,
-  parsep=0pt
+  parsep=0pt,
+  beginpenalty=0,
+  midpenalty=0
 }
 
 % Reduce spacing around equations
