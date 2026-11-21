@@ -42,7 +42,7 @@ A modular, multi-file LaTeX template for creating an ICPC / Competitive Programm
 ## 🛠️ Customization
 
 1. **Update Team Information:**
-   Edit [`settings/variables.tex`](file:///media/din/Programming2/Coding/C++/CP_Template_With_Multi_Files/settings/variables.tex):
+   Edit `settings/variables.tex`:
    ```latex
    \newcommand{\TeamName}{YourTeamName}
    \newcommand{\UniversityName}{Your University Name}
@@ -51,19 +51,42 @@ A modular, multi-file LaTeX template for creating an ICPC / Competitive Programm
    \newcommand{\MemberThree}{Member 3}
    ```
 2. **Add or Reorder Sections:**
-   Add new `.tex` files in `sections/` and include them in [`GreenEclipse.tex`](file:///media/din/Programming2/Coding/C++/CP_Template_With_Multi_Files/GreenEclipse.tex) using `\input{sections/...}`.
+   Add new `.tex` files in `sections/` and include them in `GreenEclipse.tex` using `\input{sections/...}`.
 
 ---
 
 ## 🚀 How to Build
 
+### 🌐 Option 1: Overleaf (Online — Recommended for Team Collaboration)
+
+You can easily edit and compile this template online using [Overleaf](https://www.overleaf.com):
+
+1. **Create or Download ZIP:**
+   - On GitHub: click **Code** $\to$ **Download ZIP**.
+   - Or locally from your terminal:
+     ```bash
+     zip -r icpc-template.zip GreenEclipse.tex settings/ sections/ images/
+     ```
+2. **Upload to Overleaf:**
+   - Go to your Overleaf dashboard.
+   - Click **New Project** $\to$ **Upload Project**.
+   - Select and upload the `.zip` file.
+3. **Compile:**
+   - Overleaf will automatically detect `GreenEclipse.tex` as the main document.
+   - Ensure the compiler is set to **pdfLaTeX** (default in Overleaf Menu $\to$ Compiler).
+   - Click **Recompile** (or `Ctrl + Enter`).
+
+---
+
+### 💻 Option 2: Local Compilation
+
 Compile using `latexmk` or `pdflatex`:
 
 ```bash
-# Using latexmk (recommended)
+# Using latexmk (recommended — handles multi-pass TOC automatically)
 latexmk -pdf GreenEclipse.tex
 
-# Or using pdflatex (run twice for TOC updates)
+# Or using pdflatex (run twice to update TOC and references)
 pdflatex GreenEclipse.tex
 pdflatex GreenEclipse.tex
 ```
