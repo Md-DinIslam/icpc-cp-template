@@ -384,14 +384,17 @@
     &A = I + \tfrac{B}{2} - 1 \iff I = \tfrac{2A - B + 2}{2} \\
     &B = \sum \gcd(|\Delta x|, |\Delta y|) \ \text{over all edges}
   \end{align*}
-  \noindent\begin{minipage}[c]{0.56\linewidth}
-    $|\Delta x|=|x_i-x_{i+1}|$, $|\Delta y|=|y_i-y_{i+1}|$.\\
-    $A$: area,\; $I$: inside,\; $B$: border pts.
+  \vspace{-0.3em}
+  \noindent\begin{minipage}[c]{0.58\linewidth}
+    $|\Delta x|=|x_i-x_{i+1}|$\\[1.5pt]
+    $|\Delta y|=|y_i-y_{i+1}|$\\[1.5pt]
+    {\footnotesize $A$: area, $I$: inside, $B$: border}
   \end{minipage}\hfill%
-  \begin{minipage}[c]{0.42\linewidth}
+  \begin{minipage}[c]{0.40\linewidth}
     \centering
     \includegraphics[width=\linewidth]{images/09_picks_theorem}
-  \end{minipage}\\
+  \end{minipage}
+  \vspace{-0.2em}
   {\footnotesize\textit{Use: Count integer lattice pts strictly inside ($I$) or on border ($B$) of integer polygon in $O(n)$.}}
 
   
