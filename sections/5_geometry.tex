@@ -552,6 +552,10 @@ struct P {//(for double: ld x,y)
   ld dist() const {return sqrtl(n2());}
   bool operator<(P o) const {return tie(x,y) < tie(o.x,o.y);}
   bool operator==(P o) const { return tie(x, y)==tie(o.x, o.y); }
+  bool operator<=(P o) const { return !(o < *this); }
+  // For double, use this comparison
+  // bool operator==(P o) const { return fabsl(x-o.x)<EPS && fabsl(y-o.y)<EPS; }
+  // bool operator<(P o) const { return fabsl(x-o.x)>EPS ? x<o.x : y<o.y-EPS; }
 };
 istream& operator>>(istream &i, P &p){return i >> p.x >> p.y;}
 ostream& operator<<(ostream &o, P p){return o << p.x << ' ' << p.y;}
@@ -608,7 +612,6 @@ int inPoly(const vector<P> &p, P q) {
   }
   return in ? 2 : 0;
 }
-
 // Convex Hull (Monotone Chain), O(n log n)
 // returns CCW order, collinear points REMOVED
 // (to keep collinear: change <=0 to <0, n>=3 non-collinear)
