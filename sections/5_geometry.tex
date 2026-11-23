@@ -621,8 +621,7 @@ vector<P> hull(vector<P> p) {
   for (int rep = 0; rep < 2; rep++) { // lower, then upper
     int m = h.size();
     for (P c : p) {
-      while ((int)h.size() - m >= 2 &&
-             h[h.size()-2].cross(h.back(), c) <= 0)
+      while ((int)h.size() - m >= 2 && h[h.size()-2].cross(h.back(), c) <= 0)
         h.pop_back();
       h.push_back(c);
     }
