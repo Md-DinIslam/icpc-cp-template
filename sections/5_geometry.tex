@@ -538,6 +538,7 @@
 // Seg  [a,b]: onSeg(a,b,p)
 // Ray  a->b:  cross==0 && (b-a).dot(p-a)>=0
 const ld EPS = 1e-9, PI = acosl(-1);
+// ld: ==0: |v|<EPS, <=0: v<=EPS, >0: v>EPS
 template<class T> int sgn(T v){return (v>0)-(v<0);}
 struct P {//(for double: ld x,y)
   ll x, y;
@@ -553,9 +554,8 @@ struct P {//(for double: ld x,y)
   bool operator<(P o) const {return tie(x,y) < tie(o.x,o.y);}
   bool operator==(P o) const { return tie(x, y)==tie(o.x, o.y); }
   bool operator<=(P o) const { return !(o < *this); }
-  // For double, use this comparison
+  // For double, (equality)
   // bool operator==(P o) const { return fabsl(x-o.x)<EPS && fabsl(y-o.y)<EPS; }
-  // bool operator<(P o) const { return fabsl(x-o.x)>EPS ? x<o.x : y<o.y-EPS; }
 };
 istream& operator>>(istream &i, P &p){return i >> p.x >> p.y;}
 ostream& operator<<(ostream &o, P p){return o << p.x << ' ' << p.y;}
@@ -645,6 +645,7 @@ ll diam2(const vector<P> &h) {
     while (a.cross(b, h[(j+1)%n]) > a.cross(b, h[j]))
       j = (j+1) % n;
     r = max({r, (a-h[j]).n2(), (b-h[j]).n2()});
+    // for ld/parallel safety: also check h[(j+1)%n]
   }
   return r;
 }
