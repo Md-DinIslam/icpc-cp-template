@@ -19,7 +19,7 @@ int ky[] = {2, 1,-2,-1, 2, 1,-2,-1};
  * Requires non-negative edge weights.
  */
 void dijkstra(int src) {
-  vector<ll> dist(n + 1, 1e9);
+  vector<ll> dist(n+1, 1e18);
   dist[src] = 0;
   // Min-heap: (distance, node)
   priority_queue<pair<ll, ll>, vector<pair<ll, ll>>, greater<pair<ll, ll>>> pq;
@@ -191,7 +191,7 @@ void solve() {
   for (auto &x : ord) {
     if (!vis[x]) dfs2(x, comp++);
   }
-  for (int i = 1; i < n; ++i) {
+  for (int i = 1; i <= n; ++i) {
     for (auto &x : g[i]) {
       if (root[x] != root[i]) {
         scc[root[i]].pb(root[x]);
@@ -334,7 +334,7 @@ struct LCA {
     N = n;
     logN = 32 - __builtin_clz(n);
     parents.assign(n + 1, vector<int> (logN, 0));
-    g.assign(n + 1, {});
+    g.assign(n + 1, {}); g = v;
     depth.assign(n + 1, 0);
     dfs(1, 0);
   }

@@ -305,7 +305,7 @@ b.insert(x); b.getMax()
  * Computes for each number:
  * - smallest prime factor (spf),
  */
-const int mxN = 50000100;
+const int mxN = 5e6+9;
 vector<int> spf(mxN), mob(mxN), prefixMob(mxN);
 void precompute () {
   iota(all(spf), 0);
@@ -365,7 +365,7 @@ void Din() {
  */
 void Din() {
   sieve(); // precalculate
-  int lb, rb;
+  ll lb, rb;
   cin >> lb >> rb;
   vector<int> primes;
   for (int i = 2; i * i <= rb; ++i) {
@@ -373,13 +373,13 @@ void Din() {
   }
   vector<bool> ans(rb - lb + 1, 1);
   for (auto &i : primes) {
-    int k = (lb / i) * i; // First Multiple of J......
+    ll k = (lb / i) * i; // First Multiple of J......
     if (k < lb) k += i;
-    for (int j = max(k, i * i); j <= rb; j += i) {
+    for (ll j = max(k, i * i); j <= rb; j += i) {
       ans[j - lb] = 0;
     }
   }
-  for (int i = max(lb, 2); i <= rb; ++i) {
+  for (ll i = max(lb, 2); i <= rb; ++i) {
     if (ans[i-lb]) cout<<i<<'\n';
   } cout << '\n';
 }
@@ -394,12 +394,12 @@ In miller rabin, it holds,
     a^(2^s*d) = n - 1 (mod n)
 Used for prime number check upto 7e18.
  */
-bool millerRabin(ll n) {
+bool miller(ll n) {
   if (n == 2 || n == 3) return 1;
   if (n <= 1 || n % 2 == 0) return 0;
   ll d = n - 1; // need [ n-1 = a^s*d 1<a<n-1, d is Odd ]
   while (d % 2 == 0) {d >>= 1;}
-  vector<ll> pfs = {2, 3, 5, 7, 11, 13, 29, 37, 43};
+  vll pfs = {2, 325, 9375, 28178, 450775, 9780504, 1795265022};
   for (auto &x : pfs) {
     if (x >= n) return 1; 
     ll curr_d = d;
@@ -743,15 +743,17 @@ void Process() {
 
 
 
-\subsection{Sum of Divisors [1...N]}
+\subsection[Requires Mint (Sec.~\ref{sec:mint})]{Sum of Divisors {[1...N]}}
 
 \begin{lstlisting}[style=colorcpp]
-ll sumOfDivisors(ll N) {
-    ll sum = 0;
-    for (ll i = 1; i <= N; i++) {
-        sum += i * (N / i);
-    }
-    return sum;
+// Time: O(sqrt(N)), Space: O(1)
+mint sumOfDivisors(ll N) {
+  mint ans = 0, inv2 = mint(2).inv();
+  for (ll i = 1, j; i <= N; i = j+1) {
+    ll q = N / i; j = N / q;
+    ans += mint(q) * mint(i + j) * mint(j - i + 1) * inv2;
+  }
+  return ans;
 }
 \end{lstlisting}
 \vspace{-0.8em}

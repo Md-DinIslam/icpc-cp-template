@@ -1,18 +1,3 @@
-% \section{String Utilities}
-% \subsection{Char Checks \& ASCII}
-% \begin{lstlisting}[style=colorcpp]
-% isalpha(c); // a-z or A-Z
-% isdigit(c); // 0-9
-% isalnum(c); // a-z, A-Z, or 0-9
-% islower(c); isupper(c); isspace(c);
-% c = tolower(c); c = toupper(c);
-% // Char <-> Int & Case Toggle
-% int d = c - '0'; char ch = d + '0';
-% int id = c - 'a'; // 0 to 25
-% c ^= 32; // toggle a <-> A
-% string s(n, 'a'); // "aaa...a"
-% \end{lstlisting}
-
 \subsection{String Manipulation}
 \begin{lstlisting}[style=colorcpp]
 transform(all(s),s.begin(), ::toupper);

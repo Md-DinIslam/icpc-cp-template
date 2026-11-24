@@ -20,7 +20,7 @@ void example() {
 
 \subsection{Fenwick Tree 2D}
 \begin{lstlisting}[style=colorcpp]
-vector<int> bit, v;
+vll bit, v;
 int n;
 void update(int i2, int j2, int val) {
   for (int i = i2; i <= n; i += (i & -i)) {
