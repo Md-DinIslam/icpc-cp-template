@@ -570,6 +570,8 @@ bool segInter(P a, P b, P c, P d) {
   if (d1*d2 < 0 && d3*d4 < 0) return 1;// proper cross
   return onSeg(a,b,c) || onSeg(a,b,d) || onSeg(c,d,a) || onSeg(c,d,b);// touch/overlap
 }
+// distance point p to infinite line ab
+ld distLine(P a, P b, P p){return fabsl((ld)a.cross(b,p))/(b-a).dist();}
 // distance point p to segment ab
 ld distSeg(P a, P b, P p) {
   if ((b-a).dot(p-a) <= 0) return (p-a).dist();
@@ -682,36 +684,30 @@ ll closest2(vector<P> p) {
 \includegraphics[width=0.48\linewidth]{images/10_circle_line}\hfill
 \includegraphics[width=0.48\linewidth]{images/11_circle_circle}
 \begin{lstlisting}[style=colorcpp, aboveskip=2pt]
-// Find 0, 1 (tangent), or 2 cross pts (P1, P2)
-// of circle (cx,cy,r) & line ax+by+c0=0.
-// (From 2 pts p1,p2: a=y1-y2, b=x2-x1, c0=p1xp2)
-// Use: line/laser cutting circle, chord endpoints
 typedef pair<ld,ld> PD;
+// Circle (cx,cy,r) & Line ax+by+c0=0
+// size 0 (apart), 1 (tangent), or 2 cross pts (P1, P2)
 vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
-  ld n2 = a*a + b*b;
-  ld k = (a*cx + b*cy + c0) / n2;
-  ld fx = cx - a*k, fy = cy - b*k;   // foot F
-  ld h2 = r*r - k*k*n2;              // r^2 - dist^2
-  vector<PD> res;
-  if (h2 < -EPS) return res;         // no intersect
+  ld n2 = a*a + b*b, k = (a*cx + b*cy + c0) / n2;
+  ld fx = cx-a*k, fy = cy-b*k, h2 = r*r - k*k*n2;
+  if (h2 < -EPS) return {};
   ld t = sqrtl(max((ld)0, h2) / n2);
-  res.push_back({fx - b*t, fy + a*t});
+  vector<PD> res = {{fx - b*t, fy + a*t}};
   if (h2 > EPS) res.push_back({fx + b*t, fy - a*t});
   return res;
 }
-// Find 0, 1 (touch), or 2 cross pts (P1, P2)
-// of circles (x1,y1,r1) & (x2,y2,r2).
-// (Returns empty if apart, inside, or identical)
-// Use: 2 radar/range circles intersection pts
+// Line from 2 pts (for seg: check bounding box)
+vector<PD> circleLine(ld cx, ld cy, ld r, P a, P b) {
+  return circleLine(cx, cy, r, a.y-b.y, b.x-a.x, a.cross(b));
+}
+// 2 Circles (returns {} if apart, inside, identical)
 vector<PD> circleCircle(ld x1, ld y1, ld r1, ld x2, ld y2, ld r2) {
   ld d = hypotl(x2-x1, y2-y1);
-  vector<PD> res;
-  if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS)
-    return res;
+  if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS) return {};
   ld a = (r1*r1 - r2*r2 + d*d) / (2*d);
   ld h = sqrtl(max((ld)0, r1*r1 - a*a));
   ld mx = x1 + a*(x2-x1)/d, my = y1 + a*(y2-y1)/d;
-  res.push_back({mx + h*(y2-y1)/d, my - h*(x2-x1)/d});
+  vector<PD> res = {{mx + h*(y2-y1)/d, my - h*(x2-x1)/d}};
   if (h > EPS)
     res.push_back({mx - h*(y2-y1)/d, my + h*(x2-x1)/d});
   return res;
