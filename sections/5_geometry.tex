@@ -707,7 +707,7 @@ vector<PD> circleCircle(ld x1, ld y1, ld r1, ld x2, ld y2, ld r2) {
   ld d = hypotl(x2-x1, y2-y1);
   if (d < EPS || d > r1+r2+EPS || d < fabsl(r1-r2)-EPS) return {};
   ld a = (r1*r1 - r2*r2 + d*d) / (2*d);
-  ld h = sqrtl(max((ld)0, r1*r1 - a*a));
+  ld h = sqrtl(max((ld)0, r1*r1-a*a));
   ld mx = x1 + a*(x2-x1)/d, my = y1 + a*(y2-y1)/d;
   vector<PD> res = {{mx + h*(y2-y1)/d, my - h*(x2-x1)/d}};
   if (h > EPS)
