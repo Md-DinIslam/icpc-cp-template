@@ -694,8 +694,8 @@ vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
   ld h2 = r*r - k*k*n2;
   if (h2 < -EPS) return {};
   ld t = sqrtl(max((ld)0, h2) / n2);
-  vector<PD> res = {{fx - b*t, fy + a*t}};
-  if (h2 > EPS) res.push_back({fx + b*t, fy - a*t});
+  vector<PD> res = {{fx-b*t, fy+a*t}};
+  if (h2 > EPS) res.push_back({fx+b*t, fy-a*t});
   return res;
 }
 // Line from 2 pts (for seg: check bounding box)
