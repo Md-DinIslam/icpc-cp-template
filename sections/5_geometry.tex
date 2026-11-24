@@ -583,6 +583,9 @@ bool lineInter(P a, P b, P c, P d, ld &ix, ld &iy) {
   ld t = (ld)(c-a).cross(d-c) / den;
   ix = a.x + t*(b-a).x;  iy = a.y + t*(b-a).y;
   return 1;
+  // overlap seg: [p1, p2]
+  // p1 = max(min(a,b), min(c,d));
+  // p2 = min(max(a,b), max(c,d));
 }
 // angle at b in triangle a-b-c (radians)
 ld angleAt(P a, P b, P c) {
