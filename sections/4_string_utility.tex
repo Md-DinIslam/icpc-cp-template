@@ -4,19 +4,20 @@ transform(all(s),s.begin(), ::toupper);
 transform(all(s),s.begin(), ::tolower);
 // String <-> Number (stoll for 64-bit)
 ll x = stoll(s);     ld d = stold(s);
-ll b = stoll(s, 0, 2); // binary to dec
 string s = to_string(x);
+ll b = stoll(s, 0, base); //base(2-36)->dec
+char buf[70];// dec -> base(2..36)
+auto [p, ec] = to_chars(buf, buf+70, x, base); string res(buf, p);
 // Substring, Erase, Insert, Replace
 string sub = s.substr(pos, len);
 string suf = s.substr(pos); // to end
 s.erase(pos, len); // O(N) index erase
 s.insert(pos, "abc");
-s.replace(pos, len, "new_str");
 // Search & C++20 Prefix/Suffix Check
 if (s.find("ab") != string::npos) {}
 size_t p = s.find("ab", start_idx);
 size_t r = s.rfind("ab"); // last match
-bool ok1 = s.starts_with("pre");// C++20
+bool ok1 = s.starts_with("pre");//C++20
 bool ok2 = s.ends_with("suf");// C++20
 \end{lstlisting}
 
