@@ -688,8 +688,10 @@ typedef pair<ld,ld> PD;
 // Circle (cx,cy,r) & Line ax+by+c0=0
 // size 0 (apart), 1 (tangent), or 2 cross pts (P1, P2)
 vector<PD> circleLine(ld cx, ld cy, ld r, ld a, ld b, ld c0) {
-  ld n2 = a*a + b*b, k = (a*cx + b*cy + c0) / n2;
-  ld fx = cx-a*k, fy = cy-b*k, h2 = r*r - k*k*n2;
+  ld n2 = a*a + b*b;
+  ld k = (a*cx + b*cy + c0) / n2;
+  ld fx = cx-a*k, fy = cy-b*k; //foot
+  ld h2 = r*r - k*k*n2;
   if (h2 < -EPS) return {};
   ld t = sqrtl(max((ld)0, h2) / n2);
   vector<PD> res = {{fx - b*t, fy + a*t}};
