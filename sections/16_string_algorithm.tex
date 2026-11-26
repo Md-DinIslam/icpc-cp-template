@@ -297,7 +297,7 @@ struct BinTrie {
     if (!t[0].cnt) return -1;
     int u = 0, ans = 0;
     for (int i = 30; i >= 0; --i) {
-      int b = (x >> i) & 1, go = b ^ mx;
+      int b = (x>>i) & 1, go = b^mx;
       if (t[u].nxt[go] == -1 || !t[t[u].nxt[go]].cnt) go ^= 1;
       ans |= (go ^ b) << i;
       u = t[u].nxt[go];
