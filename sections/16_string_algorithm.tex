@@ -228,7 +228,7 @@ struct hashInterval {
 \end{lstlisting}
 
 
-\subsection{Trie}
+\subsection{Trie \& XOR Trie}
 \begin{lstlisting}[style=colorcpp]
 /**
  * Time: O(|word|) per operation.
@@ -279,8 +279,32 @@ struct Trie {
   }
   // Query: walk like insert, return t[cur].end / t[cur].prefix
 };
-// Usage: Trie t;
-// t.cntEqual(pat), t.cntPrefix(pat)
+// Bitwise Trie (Max/Min XOR) - 64-bit: ll, i=60, 1LL*(go^b)<<i
+struct BinTrie {
+  struct Node { int nxt[2] = {-1, -1}, cnt = 0; };
+  vector<Node> t = {{}};
+  // d=1: add, d=-1: erase
+  void add(int x, int d = 1) { 
+    int u = 0; t[u].cnt += d;
+    for (int i = 30; i >= 0; --i) {
+      int b = (x >> i) & 1;
+      if (t[u].nxt[b] == -1) t[u].nxt[b] = sz(t), t.emplace_back();
+      u = t[u].nxt[b]; t[u].cnt += d;
+    }
+  }
+  // mx=1: maxXor, 0: minXor
+  int qry(int x, bool mx = 1) { 
+    if (!t[0].cnt) return -1;
+    int u = 0, ans = 0;
+    for (int i = 30; i >= 0; --i) {
+      int b = (x >> i) & 1, go = b ^ mx;
+      if (t[u].nxt[go] == -1 || !t[t[u].nxt[go]].cnt) go ^= 1;
+      ans |= (go ^ b) << i;
+      u = t[u].nxt[go];
+    }
+    return ans;
+  }
+};
 \end{lstlisting}
 
 
