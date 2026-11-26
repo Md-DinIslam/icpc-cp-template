@@ -122,9 +122,10 @@ for (int i = 0; i < n; i++)
 \begin{lstlisting}[style=colorcpp]
 string S;
 // 20 digits, max digit sum 9*20 = 180
-ll dp[20][200][2]; // [pos][sum][started]
+ll dp[20][200][2];//[pos][sum][started]
 ll call(int p, int sum, bool ti, bool st){
-  if (p == (int)S.size()) return sum == target; // 0 has sum 0
+  if (p == (int)S.size()) 
+    return sum == target;//0 has sum 0
   ll &res = dp[p][sum][st];
   if (!ti && res != -1) return res;
   ll ans = 0;
@@ -133,7 +134,7 @@ ll call(int p, int sum, bool ti, bool st){
     bool n_ti = ti && (d == lim);
     bool n_st = st || (d > 0);
     int n_sum = n_st ? (sum + d) : 0;
-    ans += call(p+1, n_sum, n_ti, n_st);
+    ans += call(p+1,n_sum,n_ti,n_st);
   }
   if (!ti) res = ans;
   return ans;
