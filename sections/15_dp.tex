@@ -98,7 +98,7 @@ for (int m = 0; m < (1 << n); m++) {
   if (dp[m] == -INF) continue;
   int r = __builtin_popcount(m);
   for (int c = 0; c < n; c++)
-    if (!(m & (1 << c))) {
+    if (!((m >> c) & 1)) {
       int nm = m | (1 << c);
       dp[nm] = max(dp[nm], dp[m] + v[r][c]);
     }
@@ -111,10 +111,10 @@ for (int m = 0; m < (1 << n); m++)
 
 // 3. SOS DP: O(n * 2^n)
 // F[m] = sum of A[s] over all submasks s <= m
-// (Flip to `if (!(m & (1<<i))) F[m] += F[m^(1<<i)]` for supersets)
+// (Flip to `if (!((m >> i) & 1)) F[m] += F[m^(1<<i)]` for supersets)
 for (int i = 0; i < n; i++)
   for (int m = 0; m < (1 << n); m++)
-    if (m & (1 << i)) F[m] += F[m ^ (1 << i)];
+    if ((m >> i) & 1) F[m] += F[m ^ (1 << i)];
 \end{lstlisting}
 
 \subsection{Digit DP}
