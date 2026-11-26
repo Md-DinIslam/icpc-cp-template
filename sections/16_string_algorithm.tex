@@ -237,6 +237,7 @@ struct hashInterval {
  */
 struct Trie {
   enum {alpha = 26, first = 'a'};
+  // Big alpha: map<char,int> nxt, no memset, .count(c)
   struct Node {
     int nxt[alpha], end=0, prefix=0;
   };
