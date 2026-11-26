@@ -64,6 +64,6 @@ partial_sum(all(v),dp.begin());
 adjacent_difference(all(v),dp.begin());
 // Fast 2D fill & non-zero memset
 fill(&dp[0][0], &dp[0][0] + N*M, INF);
-memset(d, 0x3f, sizeof(d)); // ~1e9
-memset(d, 0xc0, sizeof(d)); // ~-1e9
+memset(d, 0x3f, sizeof(d));//1e9,4e18
+memset(d, 0xc0, sizeof(d));//-1e9,-4e18
 \end{lstlisting}
