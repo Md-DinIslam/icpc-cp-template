@@ -26,7 +26,7 @@
 
 \textbf{Pattern:} Losing states every 4 steps (0,4,8,...)
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Standard Nim Game}
 \noindent
@@ -51,7 +51,7 @@
     \item Make a move to make the XOR 0, which creates a losing state for the opponent (e.g., \(13 \rightarrow 11\)).
 \end{itemize}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Mis\`ere Nim}
 \noindent
@@ -65,7 +65,7 @@
     \item Otherwise: Standard Nim strategy.
 \end{itemize}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Bogus Nim}
 \noindent
@@ -75,7 +75,7 @@
 \noindent
 \textbf{Strategy:} Pockets are irrelevant—if opponent adds $k$ stones, immediately remove those $k$ stones. Solve using normal Nim XOR.
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Staircase Nim}
 \noindent
@@ -85,7 +85,7 @@
 \noindent
 \textbf{Strategy:} Only \textbf{odd-numbered stairs} ($1, 3, 5, \dots$) matter. XOR their coin counts as standard Nim piles.
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Sprague-Grundy Theorem}
 \noindent
@@ -113,7 +113,7 @@
     \item Piles $\{5,2,1,4\} \Rightarrow g=\{1,1,0,2\} \Rightarrow \text{XOR}=2 \Rightarrow$ Win.
 \end{itemize}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Pile Splitting Game}
 \noindent
@@ -133,7 +133,7 @@ g(n) = \text{MEX}\{g(i) \oplus g(n - i)\}, \quad 1 \leq i < \frac{n}{2}
     g(5) = \text{MEX}\{g(1) \oplus g(4),\ g(2) \oplus g(3)\}
 \end{align*}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Grundy + XOR (Multiple Games)}
 \noindent
@@ -143,7 +143,7 @@ g(n) = \text{MEX}\{g(i) \oplus g(n - i)\}, \quad 1 \leq i < \frac{n}{2}
 \noindent
 \textbf{Win:} If XOR \(\neq 0\), first player wins.
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Green Hackenbush (Graph Game)}
 \noindent
@@ -157,7 +157,7 @@ g(n) = \text{MEX}\{g(i) \oplus g(n - i)\}, \quad 1 \leq i < \frac{n}{2}
 \]
 {\footnotesize\textit{Graph cycles (Fusion): even cycle $\to$ contract ($g=0$); odd cycle $\to$ 1 edge ($g=1$).}}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Beatty's Theorem and Wythoff's Game}
 
@@ -167,7 +167,7 @@ For an irrational number \(r > 1\), the Beatty sequence \(B_r\) is defined as:
 B_r = \{\lfloor n r \rfloor \mid n = 1, 2, 3, \ldots \}
 \]
 
-\vspace{0.5em}
+% \vspace{0.5em}
 
 \textbf{Beatty's Theorem:}  
 If \(r, s > 1\) are irrational numbers such that  
@@ -176,7 +176,7 @@ If \(r, s > 1\) are irrational numbers such that
 \]
 then the Beatty sequences \(B_r\) and \(B_s\) partition the positive integers without overlap, i.e., every positive integer appears exactly in one of these sequences.
 
-\vspace{1em}
+% \vspace{1em}
 
 \textbf{Wythoff's Game:} Two piles. Remove any number from one pile or the same number from both piles. Losing positions follow Beatty sequences.
 
@@ -204,7 +204,7 @@ For \(n = 1, 2, 3\):
 
 These pairs represent losing positions where the player to move will lose with optimal play.
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Other Useful Games}
 \begin{itemize}[left=0pt, itemsep=3pt]
@@ -212,7 +212,7 @@ These pairs represent losing positions where the player to move will lose with o
     \item \textbf{Kayles Game:} Remove 1 or 2 adjacent pins. Uses Sprague-Grundy theorem.
 \end{itemize}
 
-\vspace{1em}
+% \vspace{1em}
 
 \subsection{Techniques Summary}
 \begin{itemize}[left=0pt, itemsep=3pt]
