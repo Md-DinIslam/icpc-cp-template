@@ -3,14 +3,13 @@
 \begin{lstlisting}[style=colorcpp]
 /**
  * Time: O(N + M)
- * lps[i] = longest proper prefix of s[0..i]
- *          which is also a suffix.
+ * lps[i] = longest proper prefix of s[0..i] which is also a suffix.
  */
 vector<int> LPS(string &s, int n) {
   vector<int> ans(n, 0);
   for (int i = 1; i < n; ++i) {
     int g = ans[i - 1];
-    while (g && s[i] != s[g]) g = ans[g - 1];
+    while (g && s[i]!=s[g]) g=ans[g-1];
     ans[i] = g + (s[i] == s[g]);
   }
   return ans;
@@ -38,8 +37,8 @@ void KMP() {
 vi Z(const string &s, int n) {
   vi v(n); // v[0]=n, full str match
   int L = -1, R = -1;
-  for(i, 1, n) {
-    v[i] = i >= R ? 0 : min(R - i, v[i-L]);
+  for(int i = 1; i < n; ++i) {
+    v[i] = i>=R ? 0 : min(R-i,v[i-L]);
     while (i + v[i] < n && s[i + v[i]] == s[v[i]]) {v[i] += 1;}
     if (i + v[i] > R) {
       L = i, R = i + v[i];
@@ -59,7 +58,7 @@ vi Z(const string &s, int n) {
  */
 arr<vi, 2> manacher(string &s, int n) {
   arr<vi, 2> p = {vi(n + 1), vi(n)};
-  for(z, 0, 2) {
+  for(int z = 0; z < 2; ++z) {
     for (int i = 0, lb = 0, rb = 0; i < n; ++i) {
       int t = rb - i + !z;
       if (i < rb) p[z][i] = min(t, p[z][lb + t]);
@@ -105,8 +104,9 @@ void Din() {
 int minRotation(string s, int n) {
   int a = 0; s += s;
   for(b, 0, n) for(k, 0, n) {
-    if (a + k == b || s[a + k] < s[b + k]) {b += max(0, k - 1); break;}
-    if (s[a + k] > s[b + k]) { a = b; break; }
+    if (a+k == b || s[a+k] < s[b+k]) {b += max(0, k-1); break;}
+    if (s[a + k] > s[b + k]) { 
+      a = b; break; }
   }
   return a;
 }
@@ -127,7 +127,7 @@ struct H {
   H operator+(H o) const { return x + o.x + (x + o.x < x); }
   H operator-(H o) const {return *this+~o.x;}
   H operator*(H o) const { auto m = (__uint128_t)x * o.x;
-    return H((ull)m) + (ull)(m >> 64); }
+    return H((ull)m) + (ull)(m>>64); }
   ull get() const { return x + !~x; }
   bool operator==(H o) const { return get() == o.get(); }
   bool operator<(H o) const { return get() < o.get(); }
@@ -168,9 +168,9 @@ H hashString(string& s) {
 // HashInterval suffix(s);
 // prefix.qry(L, R)
 // suffix.qry(N-R, N-L)
-// Prepend:  hsh = H(ch) * pw[len] + hsh
-// Append:   hsh = hsh * prime + ch
-// PopFront: hsh = hsh - H(ch) * pw[len-1]
+// Prepend:  hsh = H(ch)*pw[len] + hsh
+// Append:   hsh = hsh*prime + ch
+// PopFront: hsh = hsh-H(ch)*pw[len-1]
 // PopBack:  (hsh - ch) * invPrime
 // H invPrime = binExp(prime, (1ULL<<63)-1);
 \end{lstlisting}
@@ -320,7 +320,7 @@ struct BinTrie {
  * - nmatches: total matches of all patterns
  */
 struct AhoCorasick {
-  enum {alpha = 26, first = 'a'}; // change this!
+  enum {alpha = 26, first = 'a'}; // can change!
   struct Node {
     // (nmatches is optional)
     int back, next[alpha], start = -1, end = -1, nmatches = 0;
@@ -424,7 +424,7 @@ struct AhoCorasick {
 struct suffixArray {// 0 based
   string s; int n; vi idx, lcp, rank;
   RMQ <int> rmq;
-  suffixArray(string _s, int lim = 256) {
+  suffixArray(string _s, int lim=256) {
     s = _s; s.pb(0); n = sz(s);
     int k = 0, a, b; rank = vi(all(s));
     vi temp(n), cnt(max(n, lim));
@@ -433,11 +433,10 @@ struct suffixArray {// 0 based
       p = j; iota(all(temp), n - j);
       for(i, 0, n) {if (idx[i] >= j) {temp[p++]=idx[i]-j;}}
       fill(all(cnt), 0);
-      for(i,0,n)cnt[rank[i]] += 1;
-      for(i,1,lim)cnt[i]+=cnt[i-1];
+      for(i,0,n) cnt[rank[i]] += 1;
+      for(i,1,lim) cnt[i]+=cnt[i-1];
       for (int i = n; i--;) {
-        idx[--cnt[rank[temp[i]]]] = temp[i];
-      }
+        idx[--cnt[rank[temp[i]]]] = temp[i]; }
       swap(rank, temp); p = 1; rank[idx[0]] = 0;
       for(i, 1, n) {
         a = idx[i - 1]; b = idx[i];
@@ -448,8 +447,8 @@ struct suffixArray {// 0 based
       }
     }
     // Kasai's Algorithm
-    for (int i = 0, j = 0; i < n - 1; lcp[rank[i++]] = k) {
-      for (k && k--, j = idx[rank[i] - 1]; i + k < n && j + k < n && s[i + k] == s[j + k]; k++);
+    for (int i = 0, j = 0; i < n-1; lcp[rank[i++]] = k) {
+      for (k && k--, j = idx[rank[i]-1]; i+k < n && j+k < n && s[i+k] == s[j+k]; k++);
     }
     temp.clear();
     for(i, 1, n) {temp.pb(lcp[i]);}

@@ -90,7 +90,7 @@ ll boundedWays(int n, int x, vector<int>& w, vector<int>& c) {
 
 \subsection{Bitmask, Submask \& SOS}
 \begin{lstlisting}[style=colorcpp]
-// 1. Assignment DP: O(n*2^n), Mem O(2^n)
+// 1. Assignment: O(n*2^n), Mem O(2^n)
 const ll INF = 1e18;
 vector<ll> dp(1 << n, -INF);
 dp[0] = 0;

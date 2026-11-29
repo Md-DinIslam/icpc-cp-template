@@ -13,8 +13,7 @@ ll getRand(ll a, ll b) {
 }
 int main(int argc, char* argv[]) {
   if (argc > 1) srand(atoi(argv[1]));
-  int t = 1;
-  int n = getRand(1, 5);
+  int t = 1, n = getRand(1, 5);
   // cout << t << n << '\n';
   set<ll> used;
   for (int i = 0; i < n; ++i) {
@@ -49,7 +48,7 @@ int main(int argc, char* argv[]) {
   shuffle(perm.begin() + 1, perm.end(), g);
   shuffle(edges.begin(), edges.end(), g);
   for (auto edge : edges) {
-    int a = edge.first, b = edge.second;
+    int a=edge.first, b=edge.second;
     // if (rand() % 2) {
     //   // random order of two vertices
     //   swap(a, b);
@@ -165,8 +164,8 @@ def solve():
   sq = math.isqrt(n) # Exact floor(sqrt(n))
   ncr, npr = math.comb(n, 2), math.perm(n, 2)
   f = math.factorial(20)
-  mpow = pow(a, b, 10**9 + 7) # (a^b) % m
-  minv = pow(a, -1, 10**9 + 7) # Mod inv (if gcd=1)
+  mpow = pow(a, b, 10**9+7) # (a^b) % m
+  minv = pow(a, -1, 10**9+7) # Mod inv (if gcd=1)
   b_str, val = bin(n)[2:], int("1011", 2)
   # Lists & Sorting
   mn, mx, tot = min(v), max(v), sum(v)

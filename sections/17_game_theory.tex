@@ -222,10 +222,10 @@ These pairs represent losing positions where the player to move will lose with o
     \item \textbf{Use Large constraint:} Calculate for little constraint and then find pattern.
     \item \textbf{For pattern: } Calculate by mod for large constraint.
 \begin{lstlisting}[style=colorcpp]   
-if(x >= minMatchInd){
-  set<int> patIndex = {0, 12, 16, 30}; // minMatchInd = 0;
-  int mod = HighMatchInd - minMatchInd;
-  int newInd = (x - minMatchInd) % mod;
+if(x >= minMatchInd){// minMatchInd=0;
+  set<int> patIndex = {0, 12, 16, 30};
+  int mod = HighMatchInd-minMatchInd;
+  int newInd = (x-minMatchInd) % mod;
   if(patIndex.find(newInd)==patIndex.end()){
     // Win
   }

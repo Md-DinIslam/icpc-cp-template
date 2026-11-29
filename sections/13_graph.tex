@@ -47,11 +47,11 @@ void dijkstra(int src) {
  * Does not work correctly if the graph contains a negative weight cycle.
  */
 int n, m;
-vector<vector<long long>> dist(n + 1, vector<long long>(n + 1, LLONG_MAX));
+vector<vector<long long>> dist(n + 1, vector<long long>(n + 1, INF));
 for (int via = 1; via <= n; via++) {
   for (int i = 1; i <= n; i++) {
     for (int j = 1; j <= n; j++) {
-      if (dist[i][via] != LLONG_MAX && dist[via][j] != LLONG_MAX) {
+      if (dist[i][via] != INF && dist[via][j] != INF) {
         dist[i][j] = min(dist[i][j], dist[i][via] + dist[via][j]);
       }
     }
@@ -70,13 +70,13 @@ for (int via = 1; via <= n; via++) {
  */
 int n, m, src;
 vector<vector<pair<ll, ll>>> graph;
-vector<ll> dist(n + 1, LLONG_MIN);
+vector<ll> dist(n + 1, -INF);
 dist[src] = 0;
 // Relax edges n times to detect positive cycle
 for (int cnt = 1; cnt <= n; cnt++) {
   for (int u = 1; u <= n; u++) {
     for (auto [w, v] : graph[u]) {
-      if (dist[u] != LLONG_MIN && dist[v] < dist[u] + w) {
+      if (dist[u] != -INF && dist[v] < dist[u] + w) {
         if (cnt == n) {
           // Positive cycle detected
           return {-1};

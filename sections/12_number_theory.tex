@@ -641,18 +641,16 @@ This method factorizes $n$ and applies the formula:
 where $p$ are the distinct prime factors of $n$.
 
 \begin{lstlisting}[style=colorcpp]
-// Time: O(sqrt(n)) 
 int phi(int n) {
   int result = n;
   for (int i = 2; i * i <= n; i++) {
     if (n % i == 0) {
       while (n % i == 0)
         n /= i;
-      result -= result / i;  // Remove contribution of prime factor i
+      result -= result / i;
     }
   }
-  if (n > 1)
-    result -= result / n;  // Remove contribution of last prime factor
+  if (n > 1) result -= result / n;
   return result;
 }
 \end{lstlisting}
@@ -780,7 +778,6 @@ Every number \(i\) is a divisor of exactly \(\left\lfloor \frac{N}{i} \right\rfl
  * This counts how many times p divides n!
  * Time: O(log_p n)
  */
-
 ll largestPower(ll n, ll p) {
     if (n < 0 || p < 2) return 0;
     ll x = 0;
@@ -799,8 +796,7 @@ e = \left\lfloor \frac{n}{p} \right\rfloor + \left\lfloor \frac{n}{p^2} \right\r
 \vspace{0.5em}
 \textbf{Example:} Find the power of 5 in \(100!\)
 \[
-e = \left\lfloor \frac{100}{5} \right\rfloor + \left\lfloor \frac{100}{25} \right\rfloor + \left\lfloor \frac{100}{125} \right\rfloor
-= 20 + 4 + 0 = 24
+e = \left\lfloor \frac{100}{5} \right\rfloor + \left\lfloor \frac{100}{25} \right\rfloor + \left\lfloor \frac{100}{125} \right\rfloor = 20 + 4 + 0 = 24
 \]
 
 \textbf{Answer:} The power of 5 in \(100!\) is \(\boxed{24}\).
