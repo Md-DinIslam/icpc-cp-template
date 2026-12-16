@@ -539,7 +539,7 @@
 // Ray  a->b:  cross==0 && (b-a).dot(p-a)>=0
 const ld EPS = 1e-9, PI = acosl(-1);
 // ld: ==0: |v|<EPS, <=0: v<=EPS, >0: v>EPS
-template<class T> int sgn(T v){return (v>0)-(v<0);}
+template<class T> int sgn(T v){return (v>0)-(v<0);}//(v>EPS) - (v<-EPS)
 struct P {//(for double: ld x,y)
   ll x, y;
   P operator+(P o) const {return {x+o.x, y+o.y};}
