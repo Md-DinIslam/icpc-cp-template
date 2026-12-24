@@ -415,20 +415,20 @@ struct HeavyLight {
     }
   }
   int dfs(int node, int par) {
-    int subTree=1, maxChildSize=0;
+    int subCnt=1, maxChildCnt=0;
     depth[node] = depth[par] + 1;
     parents[node] = par;
     for (auto &child : g[node]) {
       if (child != par) {
-        int childSize = dfs(child, node);
-        subTree += childSize;
-        if (childSize > maxChildSize) {
-          maxChildSize=childSize;
-          heavy[node]=child;
+        int childCnt = dfs(child,node);
+        subCnt += childCnt;
+        if (childCnt > maxChildCnt) {
+          maxChildCnt = childCnt;
+          heavy[node] = child;
         }
       }
     }
-    return subTree;
+    return subCnt;
   }
   void decompose(int node, int par, int top) {
     root[node] = top;
@@ -449,7 +449,7 @@ struct HeavyLight {
       ans = max(ans, t.qry(start[root[a]], start[a], n));
       a = parents[root[a]];
     }
-    if (depth[a] > depth[b]) swap(a, b);
+    if(depth[a] > depth[b]) swap(a, b);
     if (a != b) {
       // start[a]+1 = (exclude LCA for Edge Weight)...
       ans = max(ans, t.qry(start[a] + 1, start[b], n));
@@ -468,7 +468,7 @@ struct HeavyLight {
 };
 void Solve() {
   int n; cin >> n;
-  vector<int> u(n + 1), v(n + 1), cost(n + 1);
+  vector<int> u(n+1), v(n+1),cost(n+1);
   vector<vector<int>> g(n + 1);
   for (int i = 1; i < n; ++i) {
     cin >> u[i] >> v[i] >> cost[i];

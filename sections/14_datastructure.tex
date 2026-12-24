@@ -65,7 +65,7 @@ struct RMQ {
   }
   T qry(int L, int R) {
     R += 1; // exclusive
-    int len = 31 - __builtin_clz(R - L);
+    int len = 31 - __builtin_clz(R-L);
     return min(sp[len][L], sp[len][R - (1 << len)]);
   }
 };
