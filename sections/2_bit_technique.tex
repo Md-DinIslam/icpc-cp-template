@@ -21,6 +21,8 @@ Set low 0:  n | (n + 1)
 Clr trl 1s: n & (n + 1)
 Set trl 0s: n | (n - 1)
 Low 1s msk: n ^ (n - 1)
+MSB idx: __lg(n) // 0-based (n > 0)
+MSB val: 1LL << __lg(n)
 Is Pow2:    n > 0 && !(n & (n - 1))
 // --- Block Ops (0-idx, incl) ---
 Clr 0..i:   n & (~0ULL << (i + 1))
